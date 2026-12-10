@@ -1,0 +1,11 @@
+fastapi
+uvicorn
+python-multipart
+numpy
+pandas
+scipy
+h5py
+onnxruntime
+torch
+transformers
+chronos-forecasting

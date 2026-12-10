@@ -1,0 +1,361 @@
+[
+ {
+  "key": "PANBO",
+  "name_cn": "潘博路试数据（自有采集）",
+  "name_en": "Panbo Road Test (Own Collection)",
+  "source": "自有路试采集（潘博团队）",
+  "desc": "我们自己的路试数据：发生传感器（MTS RPC III 格式）20 个测试事件、双通道加速度（左前/左后），512Hz；前轮 6 轴 IMU（三轴加速度+三轴角速度），1kHz，18 段连续记录。平台展示自有数据能力的核心示例。",
+  "tags": [
+   "自有数据",
+   "路试",
+   "多通道"
+  ],
+  "size": "20 个 .tim 事件 + 18 段 IMU，约 43MB",
+  "sr": "512Hz / 1kHz",
+  "use": "自有数据展示、时序预测演示",
+  "license": "自有数据",
+  "links": [],
+  "explain": {
+   "来源采集": "潘博路试采集：发生传感器采集车身加速度（43_LF 左前 / 45_LR 左后），前轮 6 轴 IMU 同步记录，MTS RPC III 与 CSV 两种原始格式。",
+   "记录内容": "20 个路试事件（.tim，每事件约 20~40 秒双通道加速度）+ 18 段前轮 IMU 记录（.csv，三轴加速度与三轴角速度）。",
+   "划分方式": "按采集设备分两组：发生传感器事件 / 前轮 IMU 段落。",
+   "展示要点": "自有数据的展示场景：点进任意事件或 IMU 段落即可看波形与预测演示。"
+  }
+ },
+ {
+  "name_cn": "CWRU 凯斯西储大学轴承数据集",
+  "name_en": "CWRU Bearing Data Center",
+  "source": "美国凯斯西储大学",
+  "desc": "最经典的轴承故障诊断数据集：驱动端/风扇端轴承在不同故障直径(0.18~0.71mm)、故障位置(内圈/外圈/滚动体)与转速负载下的振动信号。深度学习故障诊断论文使用量第一的基准。",
+  "tags": [
+   "轴承",
+   "故障分类",
+   "基准第一"
+  ],
+  "size": "约 1–2GB（数百个 .mat 文件）",
+  "sr": "12kHz / 48kHz",
+  "use": "故障分类、异常检测",
+  "license": "公开，需引用来源",
+  "links": [
+   {
+    "label": "官方下载页",
+    "url": "https://engineering.case.edu/bearingdatacenter/download-data-file"
+   },
+   {
+    "label": "Kaggle 镜像",
+    "url": "https://www.kaggle.com/datasets/brjapon/cwru-bearing-datasets"
+   }
+  ],
+  "key": "CWRU",
+  "explain": {
+   "来源采集": "美国凯斯西储大学轴承数据中心：电机驱动试验台，在驱动端/风扇端轴承座上用电火花加工出不同尺寸的单点故障（0.007/0.014/0.021 英寸），在 0~3 马力四种负载下采集，采样率 12/48 kHz。",
+   "记录内容": "每次试验记录一段轴承座振动波形：正常 + 内圈/外圈/滚动体三类故障 × 三种尺寸 × 四种负载的组合。",
+   "划分方式": "按\"故障尺寸 → 故障类型\"划分案例（共 10 类）。",
+   "展示要点": "故障诊断领域引用量第一的基准；同工况下对比正常与各类故障的振动特征差异。"
+  }
+ },
+ {
+  "name_cn": "XJTU-SY 西安交大全寿命轴承数据集",
+  "name_en": "XJTU-SY Bearing Datasets",
+  "source": "西安交通大学（雷亚国团队）",
+  "desc": "15 个滚动轴承从完好到失效的全寿命加速退化试验，每 1.28 秒采 32768 点、间隔 1 分钟，含水平/垂直两通道振动，3 种工况 × 5 种失效类型。寿命预测(RUL)方向的事实标准。",
+  "tags": [
+   "轴承",
+   "寿命预测 RUL",
+   "全寿命"
+  ],
+  "size": "15 条完整退化曲线，数百 MB",
+  "sr": "25.6kHz",
+  "use": "RUL 寿命预测、退化建模",
+  "license": "公开，须引用 Wang et al. 2020",
+  "links": [
+   {
+    "label": "官方发布页(GitHub)",
+    "url": "https://github.com/WangBiaoXJTU/xjtu-sy-bearing-datasets"
+   },
+   {
+    "label": "Kaggle 镜像",
+    "url": "https://www.kaggle.com/datasets/zwming/xjtu-sy"
+   }
+  ],
+  "key": "XJTU-SY",
+  "explain": {
+   "来源采集": "西安交大（雷亚国团队）公开的滚动轴承加速寿命试验：15 个同型号轴承装在专门试验台上，施加远超日常的负载与转速，让轴承在数小时内走完\"从全新到失效\"的完整寿命。试验每分钟自动采集一次振动，每次记录 1.28 秒、采样率 25.6 kHz（每次 32768 个点），同步记录水平、垂直两个方向的加速度。",
+   "记录内容": "每个 CSV = 该轴承在某个时刻的一次\"体检快照\"：1.28 秒 × 2 通道的原始振动波形；一个轴承文件夹 = 它从装上去到失效的全部快照（一百多次到两千多次）。波形从早期的平稳小振幅，逐渐演变成失效前的大振幅冲击——这就是设备的\"退化过程\"。",
+   "划分方式": "按\"工况（转速 35/37.5/40 Hz × 径向力 10/11/12 kN）→ 轴承编号（每工况 5 个）\"分成 15 个案例；每个案例内按时间顺序排列快照。失效类型共 5 类（内圈/外圈/保持架/内外圈混合等）。",
+   "展示要点": "选中任一轴承，取它全寿命中任意时刻的真实振动波形作展示；用早期波形做回测检验、让模型预测后续——直观演示\"用振动信号预测设备剩余寿命\"。"
+  }
+ },
+ {
+  "name_cn": "IMS 轴承寿命数据集（NASA PCoE）",
+  "name_en": "IMS Bearing Run-to-Failure",
+  "source": "NASA 艾姆斯研究中心 + 辛辛那提大学",
+  "desc": "4 个轴承共轴跑至失效的长期振动记录（8 通道，每 10 分钟采 1 秒），共三组试验 6600+ 快照。历史最久的全寿命退化经典基准。",
+  "tags": [
+   "轴承",
+   "寿命预测 RUL",
+   "全寿命"
+  ],
+  "size": "3 组试验，6600+ 快照，数百 MB",
+  "sr": "20.48kHz",
+  "use": "RUL 寿命预测、退化监测",
+  "license": "NASA 公开数据，需引用",
+  "links": [
+   {
+    "label": "NASA 数据仓库",
+    "url": "https://www.nasa.gov/intelligent-systems-division/discovery-and-systems-health/pcoe/pcoe-data-set-repository/"
+   },
+   {
+    "label": "Kaggle 镜像",
+    "url": "https://www.kaggle.com/datasets/vinayak123tyagi/bearing-dataset"
+   }
+  ],
+  "key": "IMS",
+  "explain": {
+   "来源采集": "NASA 艾姆斯研究中心 + 辛辛那提大学：4 个轴承共轴跑至失效的长期试验，每 10 分钟采集 1 秒（20480 点/通道），共三组。",
+   "记录内容": "三组全寿命试验的 6600+ 快照，8 通道。",
+   "划分方式": "按试验组/通道划分。",
+   "展示要点": "历史最久的全寿命退化经典基准（本机暂未下载，可浏览目录）。"
+  }
+ },
+ {
+  "name_cn": "PU 帕德博恩大学轴承数据集",
+  "name_en": "Paderborn University Bearing Data (KAt)",
+  "source": "德国帕德博恩大学",
+  "desc": "人工加工故障与加速寿命真实损伤两类轴承，32 个数据集，4 种转速/负载组合（900/1500rpm、0.1/0.7kNm），含振动与电流信号。迁移学习/域泛化的标准硬基准。",
+  "tags": [
+   "轴承",
+   "真实损伤",
+   "迁移学习"
+  ],
+  "size": "32 数据集 × 20 次测量，数百 MB",
+  "sr": "64kHz",
+  "use": "故障分类、迁移学习、域泛化",
+  "license": "公开，须引用 Lessmeier et al. 2016",
+  "links": [
+   {
+    "label": "官方数据中心",
+    "url": "https://groups.uni-paderborn.de/kat/BearingDataCenter/"
+   },
+   {
+    "label": "Kaggle 镜像",
+    "url": "https://www.kaggle.com/datasets/dippatel03/paderborn-db"
+   }
+  ],
+  "key": "PADERBORN",
+  "explain": {
+   "来源采集": "德国帕德博恩大学 KAt 数据中心：32 个轴承分三类——健康（6）、人工加工损伤（12，放电/钻孔/刻痕）、真实加速寿命损伤（14）；64 kHz 采样，4 种转速/负载组合。",
+   "记录内容": "每个轴承在固定工况下的多通道振动记录（vibration.npy）+ 对应工况参数文件。",
+   "划分方式": "按轴承编号（B01~B32）划分案例。",
+   "展示要点": "同时含人工故障与真实损伤的\"硬基准\"；迁移学习/域泛化研究的标准试验场。"
+  }
+ },
+ {
+  "name_cn": "PRONOSTIA / FEMTO（IEEE PHM 2012）",
+  "name_en": "PRONOSTIA / FEMTO PHM2012 Bearing",
+  "source": "法国 FEMTO-ST 研究所",
+  "desc": "17 个轴承截断全寿命试验，2 通道振动（25.6kHz）+ 温度，3 种工况。IEEE PHM 2012 挑战赛标准数据集，RUL 研究广泛使用。",
+  "tags": [
+   "轴承",
+   "寿命预测 RUL",
+   "挑战赛"
+  ],
+  "size": "17 条退化序列，数百 MB",
+  "sr": "25.6kHz",
+  "use": "RUL 寿命预测",
+  "license": "公开，须引用 Nectoux et al. 2012",
+  "links": [
+   {
+    "label": "NASA S3 直链",
+    "url": "https://phm-datasets.s3.amazonaws.com/NASA/10.+FEMTO+Bearing.zip"
+   },
+   {
+    "label": "HuggingFace 镜像",
+    "url": "https://huggingface.co/datasets/DavidNguyen/ieee-phm-2012-data-challenge-dataset"
+   }
+  ],
+  "key": "PRONOSTIA_PHM2012",
+  "explain": {
+   "来源采集": "法国 FEMTO-ST 研究所 PRONOSTIA 试验台：17 个轴承在 3 种工况（转速 × 负载）下跑加速寿命试验，25.6 kHz 采样，另有温度记录。",
+   "记录内容": "每个轴承从全新到失效的振动快照序列（acc_*.csv：时间戳 + 两通道加速度）。",
+   "划分方式": "按轴承编号划分案例（Full Test Set）。",
+   "展示要点": "IEEE PHM 2012 挑战赛标准数据集；全寿命退化 + RUL 预测的经典基准。"
+  }
+ },
+ {
+  "name_cn": "MFPT 轴承故障数据集",
+  "name_en": "MFPT Bearing Fault Data",
+  "source": "美国 MFPT 学会",
+  "desc": "23 个文件：3 个正常基线 + 内圈/外圈故障各 7 种负载（25–300 lbs）+ 3 个真实外圈故障。适合跨负载泛化研究的小体量数据集。",
+  "tags": [
+   "轴承",
+   "故障分类",
+   "跨负载"
+  ],
+  "size": "23 个文件，数十 MB",
+  "sr": "48.8kHz / 97.7kHz",
+  "use": "故障分类、跨负载泛化",
+  "license": "公开，需引用",
+  "links": [
+   {
+    "label": "官方直链 zip",
+    "url": "https://www.mfpt.org/wp-content/uploads/2020/02/MFPT-Fault-Data-Sets.zip"
+   },
+   {
+    "label": "Kaggle 镜像",
+    "url": "https://www.kaggle.com/datasets/emperorpein/mfpt-fault-datasets"
+   }
+  ],
+  "key": "MFPT",
+  "explain": {
+   "来源采集": "美国 MFPT 学会（机械故障预防技术学会）：轴承试验台，3 个正常基线 + 内圈/外圈故障各 7 种负载（25~300 磅）+ 3 个真实故障，采样率 48.8/97.7 kHz。",
+   "记录内容": "各\"故障类型 × 负载\"组合下的振动记录。",
+   "划分方式": "按类型划分案例。",
+   "展示要点": "跨负载泛化研究的小体量数据集。"
+  }
+ },
+ {
+  "name_cn": "PHM2009 齿轮箱挑战赛数据集",
+  "name_en": "PHM 2009 Data Challenge Gearbox",
+  "source": "PHM Society（数据：康涅狄格大学）",
+  "desc": "两级齿轮箱（直齿+斜齿），6 通道（加速度计+转速计），直齿 5 种状态 + 斜齿 6 种状态，高低 2 种负载，560 个数据文件。齿轮箱诊断的经典竞赛数据。",
+  "tags": [
+   "齿轮箱",
+   "故障分类",
+   "竞赛"
+  ],
+  "size": "560 个文件，约 2.5GB（本机已存 6 个样例文件）",
+  "sr": "66.67kHz",
+  "use": "齿轮箱故障分类",
+  "license": "公开，需引用",
+  "links": [
+   {
+    "label": "Kaggle 镜像",
+    "url": "https://www.kaggle.com/datasets/hetarthchopra/gearbox-fault-detection-dataset-phm-2009-nasa"
+   },
+   {
+    "label": "GitHub 镜像",
+    "url": "https://github.com/lonlonago/PHM2009-Gearbox-Fault-Dataset"
+   }
+  ],
+  "key": "PHM2009",
+  "explain": {
+   "来源采集": "PHM Society 2009 数据挑战赛：两级齿轮箱（直齿+斜齿），6 通道（加速度+转速），66.67 kHz，每次 4 秒。",
+   "记录内容": "直齿 5 种状态 + 斜齿 6 种状态、高低两档负载，共 560 个数据文件。",
+   "划分方式": "按齿轮类型 → 健康状态划分。",
+   "展示要点": "齿轮箱诊断的经典竞赛数据：已下载 6 个代表文件（每个 10 万+ 点，取前 4000 点浏览），可点进案例看预测演示。"
+  }
+ },
+ {
+  "name_cn": "SEU 东南大学齿轮箱+轴承数据集",
+  "name_en": "SEU Gearbox and Bearing Dataset",
+  "source": "东南大学",
+  "desc": "DDS 传动系统模拟台 8 通道（电机振动、行星/平行齿轮箱 x/y/z、扭矩），轴承 5 种状态 + 齿轮 6 种状态，2 种工况。多通道融合与深度迁移学习文献高频基准。",
+  "tags": [
+   "齿轮箱",
+   "多通道",
+   "故障分类"
+  ],
+  "size": "两个子集，GB 级",
+  "sr": "5.12kHz",
+  "use": "故障分类、多通道融合",
+  "license": "公开，须引用 Shao et al. 2019",
+  "links": [
+   {
+    "label": "GitHub 官方镜像",
+    "url": "https://github.com/cathysiyu/Mechanical-datasets"
+   }
+  ],
+  "key": "SEU",
+  "explain": {
+   "来源采集": "东南大学：DDS 传动系统模拟台，8 通道（电机振动、行星/平行齿轮箱三向、扭矩），5120 Hz。",
+   "记录内容": "轴承 5 种状态 + 齿轮 6 种状态、2 种工况。",
+   "划分方式": "按子集（轴承/齿轮）→ 状态划分。",
+   "展示要点": "多通道融合与迁移学习高频基准（本机暂未下载，可浏览目录）。"
+  }
+ },
+ {
+  "name_cn": "PHM-Vibench 聚合基准",
+  "name_en": "PHM-Vibench Benchmark",
+  "source": "社区聚合（含 XJTU / IMS / THU 等来源）",
+  "desc": "多来源 PHM 振动数据的统一格式聚合基准，h5 文件组织，覆盖轴承全寿命/故障分类等多种任务，适合基础模型统一评测。本机已下载完整数据。",
+  "tags": [
+   "聚合基准",
+   "多来源",
+   "h5"
+  ],
+  "size": "约 27GB",
+  "sr": "25.6kHz 等（随来源）",
+  "use": "基础模型评测",
+  "license": "随各来源数据集",
+  "key": "PHM_Vibench",
+  "links": [
+   {
+    "label": "HuggingFace 仓库",
+    "url": "https://huggingface.co/datasets/PHMbench/PHM-Vibench"
+   }
+  ],
+  "explain": {
+   "来源采集": "社区聚合基准：把 CWRU / XJTU / IMS / THU 等多个公开 PHM 数据集统一转成 h5 格式（每个 h5 含 1000 条记录，每条 32768×2 点）。",
+   "记录内容": "各来源的原始振动记录，统一封装、统一读取。",
+   "划分方式": "按来源文件（RM_001_CWRU / RM_002_XJTU / RM_004_IMS…）划分案例。",
+   "展示要点": "跨来源、统一格式的基准弹药库——训练和评测时间序列基础模型的现成数据。"
+  }
+ },
+ {
+  "name_cn": "JNU 江南大学轴承数据集",
+  "name_en": "JNU Bearing Dataset",
+  "source": "江南大学",
+  "desc": "3 种转速 × 4 种工况下的轴承振动数据，50 kHz 采样，含正常、外圈、内圈、滚动体、复合故障五类状态。国内高校公开的常用故障诊断基准。",
+  "tags": [
+   "轴承",
+   "故障分类",
+   "多工况"
+  ],
+  "size": "约数百 MB",
+  "sr": "50kHz",
+  "use": "故障分类、迁移学习",
+  "license": "公开，需引用",
+  "key": "JNU",
+  "links": [
+   {
+    "label": "GitHub 官方镜像",
+    "url": "https://github.com/ClarkGableWang/JNU-Bearing-Dataset"
+   }
+  ],
+  "explain": {
+   "来源采集": "江南大学公开的轴承振动试验数据：在轴承试验台上设置不同故障（外圈/内圈/滚动体/复合）与正常状态，3 种转速 × 4 种工况组合下采集，50 kHz 采样。",
+   "记录内容": "各'故障类型 × 工况'组合下的振动波形记录。",
+   "划分方式": "按工况 → 故障类型划分案例。",
+   "展示要点": "国产公开基准之一，适合展示跨工况故障分类能力（本机暂未下载，可浏览目录）。"
+  }
+ },
+ {
+  "name_cn": "KAIST 变负载旋转机械数据集",
+  "name_en": "KAIST Rotating Machine Varying Load",
+  "source": "韩国 KAIST",
+  "desc": "电机-轴承旋转机械系统在多种负载工况下的振动数据（CC BY 4.0 许可），用于变工况泛化研究——模型在不同负载间迁移的经典考题。",
+  "tags": [
+   "旋转机械",
+   "变负载",
+   "泛化"
+  ],
+  "size": "完整约 4GB（本机已存 5 个样例文件，约 520MB）",
+  "sr": "多档",
+  "use": "变工况泛化、故障分类",
+  "license": "CC BY 4.0",
+  "key": "KAIST",
+  "links": [
+   {
+    "label": "Kaggle 镜像（CC BY 4.0）",
+    "url": "https://www.kaggle.com/datasets/antonionicassio3/kaist-rotating-machine-varying-load"
+   }
+  ],
+  "explain": {
+   "来源采集": "韩国科学技术院（KAIST）公开的旋转机械试验数据：电机-轴承系统在不同负载下运行并采集振动，覆盖多类轴承故障（CC BY 4.0）。",
+   "记录内容": "变负载工况下的多通道振动记录。",
+   "划分方式": "按负载工况 → 故障类型划分。",
+   "展示要点": "变工况泛化能力的展示场景：已下载 0Nm 负载下 5 种工况的振动文件（每文件 768 万点，取前 4000 点浏览），可点进案例看预测演示。"
+  }
+ }
+]

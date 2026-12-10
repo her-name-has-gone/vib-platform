@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+*.log
+node_modules/
+review_doc/
+datasets/
+models/
+hf_cache/
+showcase.json
+.venv/
+venv/
+*.zip

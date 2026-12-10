@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>模型库</title>
+<style>
+  :root { --bg:#f7f7f7; --panel:#ffffff; --line:#e6e6e6; --txt:#262626; --dim:#999999; --head:#121212; --acc:#121212; --ok:#2e9e5b; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--txt); font-family:"Microsoft YaHei",system-ui,sans-serif; display:flex; flex-direction:column; height:100vh; }
+  header { display:flex; align-items:center; gap:24px; padding:12px 24px; border-bottom:1px solid var(--line); }
+  header h1 { font-size:18px; margin:0; color:var(--head); }
+  header nav a { color:var(--dim); text-decoration:none; margin-right:16px; font-size:14px; }
+  header nav a:hover, header nav a.active { color:var(--head); }
+  .sub { padding:18px 24px 0; color:var(--dim); font-size:13px; max-width:1000px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(340px,1fr)); gap:18px; padding:18px 24px 40px; max-width:1400px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:16px; display:flex; flex-direction:column; }
+  .card h3 { margin:0 8px 8px 0; font-size:16px; color:var(--head); display:inline-block; }
+  .st { display:inline-block; border-radius:4px; padding:2px 8px; font-size:11px; }
+  .st.on { background:#e8f5ec; border:1px solid #b7dfc5; color:#2e9e5b; }
+  .st.loading { background:#f7f3e8; border:1px solid #e0d5b0; color:#b98a2e; }
+  .en { color:var(--dim); font-size:12px; margin-bottom:10px; }
+  .spec { display:grid; grid-template-columns:1fr 1fr; gap:6px 14px; margin-bottom:10px; }
+  .spec div { font-size:12px; color:var(--dim); border-bottom:1px dashed var(--line); padding-bottom:3px; }
+  .spec b { color:var(--txt); font-weight:600; }
+  .desc { font-size:12px; color:var(--txt); line-height:1.7; margin-bottom:10px; }
+  .foot { margin-top:auto; font-size:11px; color:var(--dim); }
+</style>
+</head>
+<body>
+<header>
+  <h1>模型库</h1>
+  <nav><a href="/">Playground</a><a href="/datasets">数据展示</a><a href="/models" class="active">模型</a></nav>
+</header>
+<div class="sub">平台内置的时间序列基础模型。在 Playground 与数据集案例页可多选对比——每个模型一条预测线 + 自己的置信区间带。</div>
+<div class="grid" id="grid"></div>
+<script>
+fetch('/api/models').then(r=>r.json()).then(list=>{
+  document.getElementById('grid').innerHTML = list.map(m=>`
+    <div class="card">
+      <h3>${m.name}</h3>
+      <span class="st ${m.loaded?'on':(m.loading?'loading':'')}">${m.loaded?'已加载':(m.loading?'加载中':'未加载')}</span>
+      <div class="en">${m.company} · ${m.id}</div>
+      <div class="spec">
+        <div>参数 <b>${m.params}</b></div>
+        <div>权重 <b>${m.size}</b></div>
+        <div>读取历史 <b>最多 ${m.context} 点</b></div>
+        <div>预测步数 <b>最多 ${m.max_horizon} 步</b></div>
+      </div>
+      <div class="desc">${m.desc||''}</div>
+      <div class="foot">${m.license||''}</div>
+    </div>`).join('');
+});
+</script>
+</body>
+</html>

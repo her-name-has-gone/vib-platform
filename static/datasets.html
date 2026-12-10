@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>开源振动数据集</title>
+<script src="/static/echarts.min.js?v=2"></script>
+<style>
+  :root { --bg:#f7f7f7; --panel:#ffffff; --line:#e6e6e6; --txt:#262626; --dim:#999999; --head:#121212; --acc:#121212; --ok:#2e9e5b; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--txt); font-family:"Microsoft YaHei",system-ui,sans-serif; display:flex; flex-direction:column; height:100vh; }
+  header { display:flex; align-items:center; gap:24px; padding:12px 24px; border-bottom:1px solid var(--line); }
+  header h1 { font-size:18px; margin:0; }
+  header nav a { color:var(--dim); text-decoration:none; margin-right:16px; font-size:14px; }
+  header nav a:hover, header nav a.active { color:var(--acc); }
+  .back { color:var(--acc); cursor:pointer; font-size:14px; text-decoration:none; }
+  .sub { padding:16px 24px 0; color:var(--dim); font-size:13px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(340px,1fr)); gap:18px; padding:18px 24px 40px; max-width:1600px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:16px; cursor:pointer; transition:border-color .15s; }
+  .card:hover { border-color:var(--acc); }
+  .card h3 { margin:0 8px 6px 0; font-size:16px; display:inline-block; }
+  .badge { display:inline-block; background:#e8f5ec; border:1px solid #b7dfc5; color:#2e9e5b; border-radius:4px; padding:2px 8px; font-size:11px; }
+  .badge.off { background:#f7f3e8; border-color:#e0d5b0; color:#b98a2e; }
+  .en { color:var(--dim); font-size:12px; margin:8px 0; }
+  .tags { margin-bottom:8px; }
+  .tag { display:inline-block; background:#fafafa; border:1px solid var(--line); border-radius:4px; padding:2px 8px; font-size:11px; color:var(--dim); margin:0 6px 4px 0; }
+  .card p { font-size:13px; line-height:1.6; margin:0 0 8px; }
+  .meta { font-size:12px; color:var(--dim); }
+  .detail { display:flex; flex:1; min-height:0; }
+  .side { width:300px; min-width:300px; border-right:1px solid var(--line); overflow-y:auto; padding:14px; }
+  .grp { font-size:12px; color:var(--dim); margin:12px 0 6px; border-bottom:1px solid var(--line); padding-bottom:4px; }
+  .case { padding:8px 10px; border-radius:6px; font-size:13px; cursor:pointer; color:var(--txt); }
+  .case:hover { background:#f0f0f0; }
+  .case.sel { background:var(--acc); color:#f7f7f7; }
+  .case .n { float:right; color:var(--dim); font-size:11px; }
+  .case.sel .n { color:#e6e6e6; }
+  .main { flex:1; min-width:0; padding:16px 22px; overflow-y:auto; }
+  .ctitle { font-size:17px; margin:0 0 2px; }
+  .explain { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:12px 14px; margin-bottom:12px; font-size:12px; line-height:1.8; }
+  .explain .et { color:var(--acc); font-weight:bold; }
+  .explain .er { color:var(--dim); margin-bottom:6px; }
+  .eh { color:var(--acc); cursor:pointer; font-size:12px; }
+  .eh:hover { text-decoration:underline; }
+  .csub { font-size:12px; color:var(--dim); margin-bottom:10px; }
+  .controls { display:flex; flex-wrap:wrap; gap:14px; align-items:flex-end; margin-bottom:8px; }
+  .ctl { min-width:180px; }
+  .ctl label { display:block; font-size:12px; color:var(--dim); margin-bottom:4px; }
+  .ctl label .val { float:right; color:var(--acc); }
+  input[type=range] { width:100%; accent-color:var(--acc); }
+  .btnrow { display:flex; gap:8px; }
+  button { background:var(--acc); color:#f7f7f7; border:none; border-radius:6px; padding:8px 14px; font-size:13px; cursor:pointer; font-weight:600; }
+  button.sec { background:transparent; border:1px solid var(--line); color:var(--dim); }
+  button.on { background:var(--acc); color:#f7f7f7; }
+  .chips { display:flex; gap:10px; flex-wrap:wrap; margin:6px 0 8px; }
+  .chip { background:#fafafa; border:1px solid var(--line); border-radius:6px; padding:5px 12px; font-size:12px; color:var(--dim); }
+  .chip b { color:var(--acc); font-size:13px; }
+  #chart { width:100%; height:300px; }
+  #table { width:100%; max-height:300px; overflow-y:auto; display:none; font-size:12px; }
+  #table table { width:100%; border-collapse:collapse; }
+  #table th, #table td { border:1px solid var(--line); padding:4px 10px; text-align:right; font-family:Consolas,monospace; }
+  #table th { position:sticky; top:0; background:#f2f2f2; color:var(--dim); }
+  #table td.held { color:#e0a13d; }
+  #status { font-size:12px; color:var(--dim); margin-top:8px; }
+  .mcard { display:flex; align-items:center; gap:8px; background:#fafafa; border:1px solid var(--line); border-radius:6px; padding:8px 10px; margin-bottom:8px; cursor:pointer; }
+  .mcard.sel { border-color:var(--acc); background:#efefef; }
+  .mdot { width:10px; height:10px; border-radius:50%; flex:none; }
+  .mname { font-size:13px; }
+  .mmeta { font-size:11px; color:var(--dim); margin-left:auto; }
+.sim-item { border:1px solid var(--line); border-radius:6px; padding:5px 8px; margin-bottom:4px; font-size:12px; cursor:pointer; background:var(--panel); }
+.sim-item:hover { border-color:var(--acc); }
+.sim-rank { color:var(--acc); margin-right:6px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>开源振动数据集</h1>
+  <nav><a href="/">Playground</a><a href="/datasets" class="active">数据展示</a><a href="/models">模型</a></nav>
+  <a class="back" id="back" style="display:none" onclick="showList()">← 返回数据集列表</a>
+</header>
+
+<div id="view-list">
+  <div class="sub">点进数据集，选择案例（工况/故障类型/轴承）→ 波形即出。拖动图上琥珀色虚线"预测起点"进历史 = 回测（自动评分）。</div>
+  <div class="grid" id="grid"></div>
+</div>
+
+<div id="view-detail" class="detail" style="display:none">
+  <div class="side" id="side"></div>
+  <div class="main">
+    <div class="ctitle" id="ctitle"></div>
+    <div class="csub" id="csub"></div>
+    <div class="explain" id="explain" style="display:none">
+      <div class="eh" onclick="toggleExplain()">▸ 数据集说明（记录了什么 · 怎么来的 · 怎么划分 · 展示什么）</div>
+      <div id="exbody" style="display:none;margin-top:8px"></div>
+    </div>
+    <div class="controls" style="align-items:flex-start">
+      <div class="ctl"><label>模型（点击选择，可多选对比）</label>
+        <div id="model-panel" style="width:260px"></div>
+      </div>
+      <div class="ctl"><label>预测长度 <span class="val" id="horizon-val">64</span></label>
+        <input type="range" id="horizon" min="1" max="64" value="64"></div>
+      <div class="ctl"><label>模型读取历史 <span class="val" id="context-val">512</span></label>
+        <input type="range" id="context" min="8" max="512" step="8" value="512"></div>
+      <div class="btnrow">
+        <button class="sec" id="vw-recent" title="默认视图: 历史尾部+预测区">最近</button>
+        <button class="sec" id="vw-input" title="只看模型读取的训练窗口">模型输入</button>
+        <button class="sec" id="vw-all" title="查看全部数据">全部</button>
+        <button id="run-now">重新运行</button>
+        <button class="sec" id="use-last">复位到最后一点</button>
+        <button class="sec" id="tgl-view">表格</button>
+        <button class="sec" id="exp-png">导出PNG</button>
+        <button class="sec" id="exp-csv">导出CSV</button>
+        <button class="sec" id="up-csv">上传 CSV 分析</button>
+        <input type="file" id="csv-file" accept=".csv" style="display:none">
+      </div>
+    </div>
+    <div style="font-size:11px;color:var(--dim);margin-bottom:6px">预测起点：<b id="origin-ind" style="color:#e0a13d">最后一点</b> · 拖动图上琥珀色虚线进历史 = 回测（线后数据对模型隐藏并评分）；改任何设置自动重跑。</div>
+    <div class="chips" id="chips"></div>
+    <div id="chart"></div>
+    <div id="table"></div>
+    <div id="status"></div>
+    <div id="sim-bar" style="margin-top:10px;border-top:1px solid var(--line);padding-top:8px">
+      <b style="font-size:12px">相似波形检索</b>
+      <button class="sec" id="sim-cur">用当前展示段找相似</button>
+      <button class="sec" id="sim-up">上传波形找相似</button>
+      <input type="file" id="sim-file" accept=".csv" style="display:none">
+      <span id="sim-status" style="font-size:11px;color:var(--dim);margin-left:8px"></span>
+      <div style="margin-top:6px;font-size:12px">
+        <span style="color:var(--dim)">匹配结果（按相似度从高到低）：</span>
+        <select id="sim-sel" style="max-width:480px;padding:3px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--txt);font-size:12px"></select>
+      </div>
+      <div id="sim-cmp" style="display:none; margin-top:6px; border:1px solid var(--line); border-radius:8px; padding:8px; background:var(--panel)">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2px">
+          <b id="cmp-title" style="font-size:12px">对比</b>
+          <span>
+            <button class="sec" id="cmp-open">在数据集中打开</button>
+            <button class="sec" id="cmp-close">关闭</button>
+          </span>
+        </div>
+        <div style="font-size:11px;color:var(--dim);margin-bottom:4px">上：查询波形（深灰） · 下：匹配波形（蓝） · 横轴为波形点数</div>
+        <div id="cmp-q" style="height:170px"></div>
+        <div id="cmp-m" style="height:170px"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="/static/analysis.js?v=18"></script>
+<script>
+let curKey = null, curCase = null, dsList = [];
+const analysis = VibAnalysis({
+  chartEl: document.getElementById('chart'), tableEl: 'table',
+  metricsEl: document.getElementById('chips'), statusEl: document.getElementById('status'),
+  horizonEl: 'horizon', horizonVal: 'horizon-val',
+  contextEl: 'context', contextVal: 'context-val',
+  useLastEl: 'use-last', tableToggleEl: 'tgl-view', pngEl: 'exp-png', csvEl: 'exp-csv',
+  runEl: 'run-now', modelPanelEl: 'model-panel', originIndEl: 'origin-ind',
+  recentEl: 'vw-recent', inputEl: 'vw-input', allEl: 'vw-all'
+});
+
+function showList(){
+  document.getElementById('view-list').style.display = 'block';
+  document.getElementById('view-detail').style.display = 'none';
+  document.getElementById('back').style.display = 'none';
+}
+function showDetail(){
+  document.getElementById('view-list').style.display = 'none';
+  document.getElementById('view-detail').style.display = 'flex';
+  document.getElementById('back').style.display = 'inline';
+}
+
+fetch('/api/datasets').then(r=>r.json()).then(list=>{
+  dsList = list;
+  document.getElementById('grid').innerHTML = list.map(d=>{
+    const dl = d.local && d.local.downloaded;
+    return `
+    <div class="card" ${dl?`onclick="openDataset('${d.key}','${d.name_cn}')"`:`style="cursor:default;opacity:.6"`}>
+      <h3>${d.name_cn}</h3>
+      ${dl?`<span class="badge">● 已下载 ${d.local.size_gb} GB · 点进浏览案例</span>`:'<span class="badge off">未下载 · 仅目录</span>'}
+      <div class="en">${d.name_en} · ${d.source}</div>
+      <div class="tags">${(d.tags||[]).map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+      <p>${d.desc}</p>
+      <div class="meta">规模: ${d.size} · 采样率: ${d.sr} · 用途: ${d.use}</div>
+    </div>`;
+  }).join('');
+});
+
+async function openDataset(key, name, presetCase, presetOrigin){
+  curKey = key;
+  document.getElementById('ctitle').textContent = name;
+  const ds = dsList.find(x=>x.key===key);
+  const ex = ds && ds.explain ? ds.explain : null;
+  const eb = document.getElementById('explain');
+  if (ex && Object.keys(ex).length){
+    eb.style.display = 'block';
+    document.getElementById('exbody').innerHTML = Object.keys(ex).map(k=>`<div class="er"><span class="et">${k}：</span>${ex[k]}</div>`).join('');
+    document.getElementById('exbody').style.display = 'none';
+  } else {
+    eb.style.display = 'none';
+  }
+  document.getElementById('status').textContent = '加载案例列表…';
+  showDetail();
+  const r = await fetch('/api/dataset/'+encodeURIComponent(key)+'/cases');
+  const d = await r.json();
+  if(d.error){ document.getElementById('status').textContent = d.error; return; }
+  const groups = {};
+  d.cases.forEach(c => (groups[c.group] = groups[c.group] || []).push(c));
+  document.getElementById('side').innerHTML = Object.keys(groups).map(g=>`
+    <div class="grp">${g} (${groups[g].length})</div>
+    ${groups[g].map(c=>`<div class="case" id="case-${c.id}" onclick="selectCase('${c.id}')">${c.label}<span class="n">${c.n}文件</span></div>`).join('')}
+  `).join('');
+  document.getElementById('status').textContent = `共 ${d.cases.length} 个案例，请选择`;
+  if(d.cases.length){
+    if (presetCase){ selectCase(presetCase, presetOrigin); return; }
+    let sh = {};
+    try {
+      const sr = await fetch('/api/showcase');
+      if (sr.ok) sh = await sr.json();
+    } catch(e){}
+    const sc = sh[key];
+    if (sc && sc.case) selectCase(sc.case, sc.origin, sc.model);
+    else selectCase(d.cases[0].id);
+  }
+}
+
+document.getElementById('up-csv').addEventListener('click', ()=>document.getElementById('csv-file').click());
+document.getElementById('csv-file').addEventListener('change', e=>{
+  const f = e.target.files[0]; if(!f) return;
+  const fd = new FormData(); fd.append('file', f);
+  fetch('/api/parse_csv', {method:'POST', body:fd}).then(r=>r.json()).then(d=>{
+    if(d.error){ document.getElementById('status').textContent = d.error; return; }
+    document.getElementById('csub').textContent = '上传数据: ' + f.name + '（' + d.n + ' 点）';
+    analysis.load(d.series, f.name);
+  });
+});
+function toggleExplain(){
+  const b = document.getElementById('exbody');
+  b.style.display = b.style.display === 'none' ? 'block' : 'none';
+}
+async function selectCase(id, presetOrigin, presetModel){
+  curCase = id;
+  document.querySelectorAll('.case').forEach(e=>e.classList.remove('sel'));
+  const el = document.getElementById('case-'+id);
+  if(el) el.classList.add('sel');
+  document.getElementById('status').textContent = '加载案例数据…';
+  const r = await fetch('/api/case/'+encodeURIComponent(curKey)+'/'+encodeURIComponent(id));
+  const d = await r.json();
+  if(d.error){ document.getElementById('status').textContent = d.error; return; }
+  document.getElementById('csub').textContent = d.label + ' · 采样率 ' + d.sr +
+    ` · RMS ${d.stats.rms} · 峰值 ${d.stats.peak}`;
+  analysis.load(d.y, d.label, d.t, presetOrigin, presetModel);
+}
+
+// ---- 相似波形检索 ----
+let simQueryLen = 0, simQuery = null, simHits = [];
+async function runSim(q, exKey, exCase){
+  if (!q || q.length < 16){ document.getElementById('sim-status').textContent = '查询波形太短(至少16点)'; return; }
+  document.getElementById('sim-status').textContent = '搜索中…（首次约半分钟，之后有缓存）';
+  simQuery = q;
+  simQueryLen = q.length;
+  try {
+    const r = await fetch('/api/similar', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({series:q, topk:8, exclude_key:exKey||'', exclude_case:exCase||''})});
+    const d = await r.json();
+    if (d.error){ document.getElementById('sim-status').textContent = d.error; return; }
+    simHits = (d.hits || []).slice().sort((a,b)=>b.score-a.score);  // 按相似度从高到低
+    document.getElementById('sim-status').textContent = '查询 ' + d.query_n + ' 点 · 命中 ' + simHits.length + ' 个';
+    document.getElementById('sim-sel').innerHTML = simHits.map((h,i)=>`
+      <option value="${i}">#${i+1} · ${h.score.toFixed(3)} · ${h.name} · ${h.label} · 位置${h.offset}</option>`).join('');
+    if (simHits.length) showCmp(simHits[0]);  // 默认展示第一名对比
+  } catch(e){ document.getElementById('sim-status').textContent = '搜索失败: ' + e.message; }
+}
+async function openHit(key, cid, offset){
+  await openDataset(key, (dsList.find(x=>x.key===key)||{}).name_cn || key, cid, Math.max(0, offset + simQueryLen - 1));
+}
+// ---- 上下对比窗口 ----
+let cmpCharts = null, cmpHit = null;
+function cmpOpt(color, data){
+  return { animation:false, grid:{left:38,right:10,top:8,bottom:20},
+    xAxis:{type:'value',min:0,max:Math.max(1,data.length-1),axisLabel:{fontSize:9,color:'#999'},splitLine:{show:false}},
+    yAxis:{type:'value',scale:true,axisLabel:{fontSize:9,color:'#999'},splitLine:{lineStyle:{color:'#ececec'}}},
+    tooltip:{trigger:'axis',backgroundColor:'#fff',borderColor:'#e6e6e6',textStyle:{color:'#262626',fontSize:11}},
+    series:[{type:'line',data:data.map((v,i)=>[i,v]),showSymbol:false,lineStyle:{color:color,width:1.4}}] };
+}
+function showCmp(h){
+  document.getElementById('sim-cmp').style.display = 'block';
+  document.getElementById('cmp-title').textContent = h.name + ' · ' + h.label + ' · 相似度 ' + h.score.toFixed(3) + ' · 位置 ' + h.offset;
+  cmpHit = h;
+  if (!cmpCharts){
+    cmpCharts = {
+      q: echarts.init(document.getElementById('cmp-q')),
+      m: echarts.init(document.getElementById('cmp-m')),
+    };
+  }
+  cmpCharts.q.setOption(cmpOpt('#333333', simQuery || []), true);
+  cmpCharts.m.setOption(cmpOpt('#2f6fed', h.segment || []), true);
+  cmpCharts.q.resize(); cmpCharts.m.resize();
+}
+document.getElementById('cmp-open').addEventListener('click', ()=>{
+  if (cmpHit) openHit(cmpHit.key, cmpHit.case, cmpHit.offset);
+});
+document.getElementById('cmp-close').addEventListener('click', ()=>{
+  document.getElementById('sim-cmp').style.display = 'none';
+});
+document.getElementById('sim-cur').addEventListener('click', ()=>{
+  const s = analysis.currentSeries();
+  const o = analysis.currentOrigin();
+  if (!s) return;
+  const q = s.slice(Math.max(0, o - 99), o + 1 + 64);
+  runSim(q, curKey, curCase);  // 排除当前案例自身
+});
+document.getElementById('sim-up').addEventListener('click', ()=>document.getElementById('sim-file').click());
+document.getElementById('sim-sel').addEventListener('change', e=>{
+  const h = simHits[+e.target.value];
+  if (h) showCmp(h);
+});
+document.getElementById('sim-file').addEventListener('change', async e=>{
+  const f = e.target.files[0]; if (!f) return;
+  const fd = new FormData(); fd.append('file', f);
+  try {
+    const r = await fetch('/api/parse_csv', {method:'POST', body:fd});
+    const d = await r.json();
+    if (d.error){ document.getElementById('sim-status').textContent = d.error; return; }
+    runSim(d.series.slice(-4000));
+  } catch(err){ document.getElementById('sim-status').textContent = '解析失败: ' + err.message; }
+});
+</script>
+</body>
+</html>
