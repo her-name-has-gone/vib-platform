@@ -1,0 +1,50 @@
+{
+  "page": {
+    "url": "http://192.168.12.239:8900/",
+    "title": "振动时序分析演示平台",
+    "viewport": [1280, 720],
+    "dpr": 1.0
+  },
+  "dom": {
+    "html": 1, "body": 1, "header": 1, "main": 1, "footer": 1, "nav": 1,
+    "h1": 1, "h1Texts": ["振动时序分析与故障诊断演示平台"],
+    "button": 0, "input": 0, "table": 0, "img": 0, "imgNoAlt": 0,
+    "a": 26, "canvas": 1, "svg": 0, "bodyChildren": 4
+  },
+  "styles": {
+    "fontSizes": ["11px", "12px", "13px", "14px", "15px", "16px", "17px", "20px", "28px", "32px", "40px"],
+    "fontFamilies": [["\"Microsoft YaHei\", system-ui, sans-serif", 161], ["monospace", 1]],
+    "textColors": [
+      ["rgb(38, 38, 38)", 52], ["rgb(18, 18, 18)", 28], ["rgb(47, 111, 237)", 18],
+      ["rgb(153, 153, 153)", 17], ["rgb(85, 85, 85)", 13], ["rgb(102, 102, 102)", 13],
+      ["rgb(119, 119, 119)", 12], ["rgb(232, 232, 232)", 3], ["rgb(255, 255, 255)", 2],
+      ["rgb(143, 211, 255)", 2], ["rgb(170, 170, 187)", 2]
+    ],
+    "bgColors": [
+      ["rgba(0, 0, 0, 0)", 128], ["rgb(255, 255, 255)", 25], ["rgb(240, 244, 255)", 5],
+      ["rgb(47, 111, 237)", 1], ["rgb(30, 35, 43)", 1], ["rgb(42, 48, 58)", 1], ["rgb(46, 158, 91)", 1]
+    ],
+    "spacing": [
+      ["0px/0px", 112], ["0px/13px", 12], ["0px/20px", 6], ["6px/0px", 5], ["2px/0px", 5],
+      ["0px/14px", 5], ["40px/0px", 4], ["0px/16px", 4], ["0px/11px", 2], ["0px/12px", 1],
+      ["0px/56px", 1], ["32px/16px", 1]
+    ],
+    "positioned": 1
+  },
+  "overflow_1280": {
+    "horiz": false, "vert": true,
+    "docScrollW": 1265, "docClientW": 1265,
+    "docScrollH": 2466, "docClientH": 720
+  },
+  "responsive_375": {
+    "viewport": [375, 812],
+    "horizOverflow": true,
+    "docScrollW": 1135, "docClientW": 360,
+    "header": {"clientW": 360, "scrollW": 360, "rect": {"l": 0, "r": 360, "w": 360}},
+    "nav": {"clientW": 186, "scrollW": 186, "rect": {"l": 146, "r": 332, "w": 186}},
+    "main": {"rect": {"l": 0, "r": 360, "w": 360}},
+    "h1FontSize": "32px"
+  },
+  "cssLinks": ["/static/base.css"],
+  "scripts": ["/static/echarts.min.js"]
+}

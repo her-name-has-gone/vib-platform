@@ -1,0 +1,127 @@
+{
+ "cssLinks": [
+  "/static/base.css"
+ ],
+ "dom": {
+  "a": 14,
+  "body": 1,
+  "button": 0,
+  "canvas": 0,
+  "footer": 1,
+  "h1": 1,
+  "h1Texts": [
+   "模型库"
+  ],
+  "h2": 0,
+  "h3": 4,
+  "header": 1,
+  "html": 1,
+  "img": 0,
+  "input": 0,
+  "main": 0,
+  "nav": 1,
+  "select": 0,
+  "svg": 0,
+  "table": 0
+ },
+ "overflow": {
+  "docClientH": 1080,
+  "docClientW": 1920,
+  "docScrollH": 1080,
+  "docScrollW": 1920,
+  "horiz": false,
+  "vert": false
+ },
+ "page": {
+  "title": "模型库",
+  "url": "http://192.168.12.239:8900/models",
+  "viewport": [
+   1920,
+   1080
+  ]
+ },
+ "scripts": [],
+ "styles": {
+  "bgColors": [
+   [
+    "rgba(0, 0, 0, 0)",
+    79
+   ],
+   [
+    "rgb(255, 255, 255)",
+    5
+   ]
+  ],
+  "fontFamilies": [
+   [
+    "\"Microsoft YaHei\", system-ui, sans-serif",
+    84
+   ]
+  ],
+  "fontSizes": [
+   "11px",
+   "12px",
+   "13px",
+   "14px",
+   "16px",
+   "17px"
+  ],
+  "positioned": 0,
+  "spacing": [
+   [
+    "0px/0px",
+    71
+   ],
+   [
+    "0px/16px",
+    5
+   ],
+   [
+    "8px/0px",
+    4
+   ],
+   [
+    "0px/12px",
+    1
+   ],
+   [
+    "0px/18px",
+    1
+   ],
+   [
+    "0px/20px",
+    1
+   ],
+   [
+    "44px/18px",
+    1
+   ]
+  ],
+  "textColors": [
+   [
+    "rgb(18, 18, 18)",
+    22
+   ],
+   [
+    "rgb(85, 85, 85)",
+    21
+   ],
+   [
+    "rgb(153, 153, 153)",
+    19
+   ],
+   [
+    "rgb(38, 38, 38)",
+    12
+   ],
+   [
+    "rgb(47, 111, 237)",
+    9
+   ],
+   [
+    "rgb(102, 102, 102)",
+    1
+   ]
+  ]
+ }
+}

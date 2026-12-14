@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>实时 IMU 监控与寿命匹配 · 振动时序分析演示平台</title>
+<script src="/static/echarts.min.js?v=20261211"></script>
+<link rel="stylesheet" href="/static/base.css?v=20261211b3">
+<style>
+  main { max-width:1360px; margin:0 auto; padding:20px 28px 48px; }
+  .ctl-bar { display:flex; flex-wrap:wrap; gap:14px 18px; align-items:flex-end; }
+  .ctl-group { display:flex; flex-direction:column; gap:4px; }
+  .ctl-group label { font-size:var(--fs-xs); color:var(--dim); }
+  .ctl-actions { display:flex; gap:8px; align-items:center; margin-left:auto; flex-wrap:wrap; }
+  .status-bar { display:flex; flex-wrap:wrap; gap:16px; margin-top:12px; padding-top:10px; border-top:1px solid var(--line); font-size:var(--fs-xs); color:var(--dim2); align-items:center; }
+  .dot { display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--dim); margin-right:6px; }
+  .dot.ok { background:var(--ok); }
+  .dot.warn { background:var(--warn); }
+  .kpis { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:12px; margin:16px 0; }
+  .kpi { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px 14px; }
+  .kpi .k { font-size:var(--fs-xs); color:var(--dim); margin-bottom:4px; }
+  .kpi .v { font-size:20px; font-weight:700; color:var(--head); font-variant-numeric:tabular-nums; }
+  .kpi .s { font-size:var(--fs-xs); color:var(--dim2); margin-top:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .grid2 { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+  .chart-card { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:14px 16px; display:flex; flex-direction:column; }
+  .chart-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px; }
+  .chart-head h3 { margin:0; font-size:var(--fs-md); color:var(--head); }
+  .chart-box { width:100%; height:290px; }
+  .tab-mini { display:flex; gap:4px; }
+  .tab-mini button { padding:2px 10px; font-size:var(--fs-xs); }
+  .match-list { margin-top:10px; border-top:1px solid var(--line); padding-top:8px; font-size:var(--fs-xs); color:var(--dim2); display:grid; gap:4px; }
+  .match-row { display:flex; justify-content:space-between; gap:8px; background:var(--soft); padding:4px 8px; border-radius:6px; border:1px solid var(--line); }
+  .note-box { margin-top:10px; padding:8px 10px; background:var(--soft); border:1px solid var(--line); border-radius:6px; font-size:var(--fs-xs); color:var(--dim2); line-height:1.6; }
+  @media (max-width:1080px) {
+    .kpis { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .grid2 { grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <span class="logo">振动时序分析演示平台</span>
+  <nav><a href="/">首页</a><a href="/datasets">数据展示</a><a href="/models">模型</a><a href="/analysis">分析</a><a href="/live-imu" class="active">实时 IMU</a></nav>
+</header>
+
+<main>
+  <div class="card">
+    <div class="ctl-bar">
+      <div class="ctl-group">
+        <label>数据源模式</label>
+        <select id="src-mode">
+          <option value="replay">样例录包回放 (1kHz 敲击测试)</option>
+          <option value="udp">实时 UDP 接收 (3333 / 2001)</option>
+          <option value="ws_bridge">桥接 starai-dashboard WS</option>
+        </select>
+      </div>
+      <div class="ctl-group" id="wrap-ws-url" style="display:none">
+        <label>上游 WS 地址</label>
+        <input id="ws-url" type="text" placeholder="ws://127.0.0.1:4173/api/v1/esp-z" style="width:230px;padding:4px 8px;border:1px solid var(--line);border-radius:6px;">
+      </div>
+      <div class="ctl-group" id="wrap-speed">
+        <label>回放倍速</label>
+        <select id="replay-speed">
+          <option value="0.5">0.5x</option>
+          <option value="1" selected>1.0x (实时 1kHz)</option>
+          <option value="2">2.0x</option>
+        </select>
+      </div>
+      <div class="ctl-group">
+        <label>传感器节点 (MAC · 位置)</label>
+        <select id="dev-select" style="min-width:210px"></select>
+      </div>
+      <div class="ctl-group">
+        <label>量程换算</label>
+        <select id="scale-select">
+          <option value="24" selected>±24g (ESP32-Z)</option>
+          <option value="3">±3g (多轴 IMU)</option>
+        </select>
+      </div>
+      <div class="ctl-group">
+        <label>S-N 寿命模型 (Miner)</label>
+        <select id="sn-select">
+          <option value="bearing_ball">滚动球轴承 (m=3.0)</option>
+          <option value="bearing_roller">滚动滚子轴承 (m=3.33)</option>
+          <option value="steel_weld">钢结构 / 焊点 (m=5.0)</option>
+          <option value="aluminum">铝合金结构件 (m=7.0)</option>
+        </select>
+      </div>
+      <div class="ctl-actions">
+        <button id="btn-pause">暂停</button>
+        <button class="primary" id="btn-cal">标定健康基线</button>
+        <button id="btn-reset">清零累计损伤</button>
+      </div>
+    </div>
+    <div class="status-bar">
+      <span><span class="dot" id="ws-dot"></span><span id="ws-txt">连接中...</span></span>
+      <span id="udp-txt">UDP 监听状态：检查中</span>
+      <span id="pkt-txt">有效包：— · 序号异常：—</span>
+      <span id="fp-txt" style="margin-left:auto">指纹库：加载中</span>
+    </div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi">
+      <div class="k">采样率与在线状态</div>
+      <div class="v" id="kpi-hz">—</div>
+      <div class="s" id="kpi-dev">等待数据包</div>
+    </div>
+    <div class="kpi">
+      <div class="k">实时振动烈度 (去直流)</div>
+      <div class="v" id="kpi-rms">—</div>
+      <div class="s" id="kpi-kurt">峭度：— · 基线比：—</div>
+    </div>
+    <div class="kpi">
+      <div class="k">瞬时严酷度倍率</div>
+      <div class="v" id="kpi-sev">—</div>
+      <div class="s" id="kpi-drate">损伤速率：— /s</div>
+    </div>
+    <div class="kpi">
+      <div class="k">S-N Miner 预计剩余寿命</div>
+      <div class="v" id="kpi-rul-sn">—</div>
+      <div class="s" id="kpi-cumd">已消耗损伤：—</div>
+    </div>
+    <div class="kpi">
+      <div class="k">寿命曲线匹配 &amp; 类比 RUL</div>
+      <div class="v" id="kpi-rul-sim">—</div>
+      <div class="s" id="kpi-match-top">最像阶段：—</div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="chart-card">
+      <div class="chart-head">
+        <h3>1. 实时时域波形（最近 5 秒 · 1 kHz）</h3>
+        <span class="st" id="wave-sub">加速度 (g，去直流)</span>
+      </div>
+      <div class="chart-box" id="c-wave"></div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-head">
+        <h3>2. 小波能量分布 &amp; 实时 FFT 频谱</h3>
+        <div class="tab-mini">
+          <button id="tab-wav" class="on">小波 5 频带对比</button>
+          <button id="tab-fft">FFT 频谱 (0–500 Hz)</button>
+        </div>
+      </div>
+      <div class="chart-box" id="c-spec"></div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-head">
+        <h3>3. 历史全寿命曲线跨工况匹配定位</h3>
+        <span class="st" id="match-sub">统一 1 kHz · 12 维无量纲小波指纹</span>
+      </div>
+      <div class="chart-box" id="c-match" style="height:245px"></div>
+      <div class="match-list" id="match-list">等待分析窗口（约 1 秒）...</div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-head">
+        <h3>4. 实时雨流疲劳损伤速率 &amp; 累计寿命消耗</h3>
+        <span class="st" id="dmg-sub">ASTM E1049-85 4 点雨流 + Miner</span>
+      </div>
+      <div class="chart-box" id="c-dmg" style="height:245px"></div>
+      <div class="note-box">
+        <b>口径说明</b>：S-N Miner 寿命由预设 Basquin 方程 S<sup>m</sup>·N=C 与 4 点雨流计数实时计算，敲击/强振会使瞬时严酷度倍率显著抬升、预计寿命缩短；类比 RUL 则将当前无量纲振动+小波频带分布与参考寿命曲线（XJTU-SY / PRONOSTIA / IMS）对齐推算。如需接入 <code>192.168.12.73</code> 全量数据集指纹库，在服务器运行 <code>python3 scripts/build_life_fingerprints.py --mode server</code> 并同步即可。
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+const cWave = echarts.init(document.getElementById('c-wave'));
+const cSpec = echarts.init(document.getElementById('c-spec'));
+const cMatch = echarts.init(document.getElementById('c-match'));
+const cDmg = echarts.init(document.getElementById('c-dmg'));
+
+for (const [el, ch] of [['c-wave', cWave], ['c-spec', cSpec], ['c-match', cMatch], ['c-dmg', cDmg]]) {
+  new ResizeObserver(() => ch.resize()).observe(document.getElementById(el));
+}
+
+let waveBuf = [];
+const MAX_WAVE = 5000;
+let specMode = 'wavelet';
+let lastAnalysis = null;
+let paused = false;
+let waveTimer = null;
+
+function fmtHours(h) {
+  if (!Number.isFinite(h)) return '—';
+  if (h >= 87600) return '> 10 年 (安全区)';
+  if (h >= 240) return (h / 24).toFixed(0) + ' 天';
+  if (h >= 24) return h.toFixed(0) + ' h';
+  if (h >= 2) return h.toFixed(1) + ' h';
+  return h.toFixed(2) + ' h';
+}
+
+function renderWave() {
+  const n = waveBuf.length;
+  const xs = new Array(n);
+  for (let i = 0; i < n; i++) xs[i] = ((i - n) / 1000).toFixed(2);
+  cWave.setOption({
+    animation: false,
+    grid: { left: 50, right: 16, top: 18, bottom: 28 },
+    xAxis: { type: 'category', data: xs, axisLabel: { fontSize: 12, interval: Math.max(1, Math.floor(n / 6)) } },
+    yAxis: { type: 'value', name: 'g', axisLabel: { fontSize: 12 } },
+    tooltip: { trigger: 'axis' },
+    series: [{ type: 'line', data: waveBuf, showSymbol: false, lineStyle: { width: 1.2, color: '#2f6fed' } }]
+  }, true);
+}
+
+function renderSpec(a) {
+  if (!a) return;
+  if (specMode === 'wavelet') {
+    const bands = a.wavelet_bands_hz || [];
+    const cur = (a.fingerprint.wavelet_ratios || []).map(v => +(v * 100).toFixed(2));
+    const base = (a.baseline_wavelet || []).map(v => +(v * 100).toFixed(2));
+    cSpec.setOption({
+      animation: false,
+      tooltip: { trigger: 'axis' },
+      legend: { data: ['健康基线 (%)', '当前窗口 (%)'], top: 0, textStyle: { fontSize: 12 } },
+      grid: { left: 48, right: 16, top: 32, bottom: 28 },
+      xAxis: { type: 'category', data: bands, axisLabel: { fontSize: 12 } },
+      yAxis: { type: 'value', name: '能量占比 %', max: 100, axisLabel: { fontSize: 12 } },
+      series: [
+        { name: '健康基线 (%)', type: 'bar', data: base, itemStyle: { color: '#94a3b8' } },
+        { name: '当前窗口 (%)', type: 'bar', data: cur, itemStyle: { color: '#2f6fed' } }
+      ]
+    }, true);
+  } else {
+    const fft = a.fft || { freqs: [], amps: [] };
+    cSpec.setOption({
+      animation: false,
+      tooltip: { trigger: 'axis' },
+      grid: { left: 52, right: 16, top: 20, bottom: 28 },
+      xAxis: { type: 'category', data: fft.freqs, name: 'Hz', axisLabel: { fontSize: 12, interval: 18 } },
+      yAxis: { type: 'value', name: '幅值 (g)', axisLabel: { fontSize: 12 } },
+      series: [{ type: 'line', data: fft.amps, showSymbol: false, areaStyle: { opacity: 0.15 }, lineStyle: { width: 1.5, color: '#0284c7' } }]
+    }, true);
+  }
+}
+
+function renderMatch(a) {
+  const m = a.match || {};
+  const listEl = document.getElementById('match-list');
+  if (!m.matches || !m.matches.length) {
+    listEl.textContent = '暂无匹配参考寿命库';
+    return;
+  }
+  const curve = m.curve;
+  if (curve) {
+    const pts = curve.progress_pct.map((p, i) => [p, curve.rms_ratio[i]]);
+    const curY = Math.min(Math.max(curve.matched_rms_ratio || 1.0, 0.5), Math.max(...curve.rms_ratio) * 1.15);
+    cMatch.setOption({
+      animation: false,
+      tooltip: { trigger: 'axis' },
+      legend: { data: [curve.bearing_label + ' 退化轨迹', '当前 IMU 匹配点'], top: 0, textStyle: { fontSize: 12 } },
+      grid: { left: 50, right: 18, top: 32, bottom: 30 },
+      xAxis: { type: 'value', min: 0, max: 100, name: '寿命进度 %', nameLocation: 'middle', nameGap: 20, axisLabel: { fontSize: 12 } },
+      yAxis: { type: 'value', name: 'RMS/基线', axisLabel: { fontSize: 12 } },
+      series: [
+        { name: curve.bearing_label + ' 退化轨迹', type: 'line', data: pts, showSymbol: false, lineStyle: { width: 2, color: '#475569' } },
+        {
+          name: '当前 IMU 匹配点', type: 'scatter', symbol: 'pin', symbolSize: 28,
+          data: [[curve.matched_progress_pct, curY]],
+          itemStyle: { color: '#dc2626' }
+        }
+      ]
+    }, true);
+  }
+  listEl.innerHTML = m.matches.map((it, idx) =>
+    `<div class="match-row"><span><b>#${idx + 1} ${it.dataset} · ${it.bearing}</b>（${it.fault_mode}）</span>` +
+    `<span>进度 <b>${it.matched_progress_pct}%</b> · 相似度 <b>${(it.similarity * 100).toFixed(1)}%</b> · 类比 RUL <b>${fmtHours(it.est_rul_hours)}</b></span></div>`
+  ).join('');
+}
+
+function renderDamage(a) {
+  const sn = a.sn || {};
+  const hist = sn.history || [];
+  cDmg.setOption({
+    animation: false,
+    tooltip: { trigger: 'axis' },
+    legend: { data: ['瞬时损伤速率 (/s)', '累计损伤 (%)'], top: 0, textStyle: { fontSize: 12 } },
+    grid: { left: 58, right: 54, top: 32, bottom: 28 },
+    xAxis: { type: 'category', data: hist.map(h => h.t), axisLabel: { fontSize: 12, interval: Math.max(1, Math.floor(hist.length / 5)) } },
+    yAxis: [
+      { type: 'value', name: 'D_rate', axisLabel: { fontSize: 11, formatter: v => v.toExponential(1) } },
+      { type: 'value', name: 'D (%)', axisLabel: { fontSize: 11 } }
+    ],
+    series: [
+      { name: '瞬时损伤速率 (/s)', type: 'bar', data: hist.map(h => h.d_rate), itemStyle: { color: '#f59e0b' } },
+      { name: '累计损伤 (%)', type: 'line', yAxisIndex: 1, showSymbol: false, data: hist.map(h => h.cum_d_pct), lineStyle: { width: 2, color: '#c0392b' } }
+    ]
+  }, true);
+}
+
+function applyAnalysis(a) {
+  if (!a) return;
+  lastAnalysis = a;
+  const fp = a.fingerprint || {};
+  const sn = a.sn || {};
+  const m = a.match || {};
+  document.getElementById('kpi-hz').textContent = (a.sample_hz || 0).toFixed(1) + ' Hz';
+  document.getElementById('kpi-dev').textContent = `${a.device_id}（${a.position || '—'}）`;
+  document.getElementById('kpi-rms').textContent = (fp.rms || 0).toFixed(4) + ' g';
+  document.getElementById('kpi-kurt').textContent = `峭度 ${(fp.kurtosis || 0).toFixed(2)} · 基线比 ${(fp.rms_ratio || 1).toFixed(2)}x`;
+  document.getElementById('kpi-sev').textContent = (sn.severity_ratio || 1).toFixed(2) + 'x';
+  document.getElementById('kpi-drate').textContent = `损伤速率 ${(sn.d_rate_inst || 0).toExponential(2)} /s`;
+  document.getElementById('kpi-rul-sn').textContent = fmtHours(sn.rul_sn_hours);
+  document.getElementById('kpi-cumd').textContent = `已消耗 ${(sn.cum_damage_pct || 0).toFixed(5)}%（m=${sn.m}）`;
+  document.getElementById('kpi-rul-sim').textContent = fmtHours(m.rul_sim_hours);
+  const top1 = (m.matches && m.matches[0]) ? m.matches[0] : null;
+  document.getElementById('kpi-match-top').textContent = top1
+    ? `健康度 ${m.health_pct}% · ${top1.bearing} (${top1.matched_progress_pct}%)`
+    : '等待匹配';
+  document.getElementById('fp-txt').textContent = `指纹库：${a.fp_source || 'local_sample'}`;
+
+  renderSpec(a);
+  renderMatch(a);
+  renderDamage(a);
+}
+
+function updateDevicesUI(devs, selectedId) {
+  const sel = document.getElementById('dev-select');
+  if (!devs || !devs.length) return;
+  const prev = sel.value || selectedId;
+  sel.innerHTML = devs.map(d =>
+    `<option value="${d.device_id}">${d.device_id} · ${d.position} (${d.online ? '在线 ' + d.sample_hz + 'Hz' : '离线'})</option>`
+  ).join('');
+  if (prev && devs.some(d => d.device_id === prev)) sel.value = prev;
+  else if (selectedId) sel.value = selectedId;
+
+  const cur = devs.find(d => d.device_id === sel.value) || devs[0];
+  if (cur) {
+    document.getElementById('pkt-txt').textContent = `有效包：${cur.valid_packets} · 序号异常：${cur.seq_anomalies}`;
+  }
+}
+
+function applyStatus(st) {
+  if (!st) return;
+  document.getElementById('src-mode').value = st.mode || 'replay';
+  document.getElementById('wrap-ws-url').style.display = st.mode === 'ws_bridge' ? 'flex' : 'none';
+  document.getElementById('wrap-speed').style.display = st.mode === 'replay' ? 'flex' : 'none';
+  document.getElementById('replay-speed').value = String(st.replay_speed || 1);
+  document.getElementById('scale-select').value = String(Math.round(st.full_scale_g || 24));
+  if (st.sn_preset && st.sn_preset !== 'custom') document.getElementById('sn-select').value = st.sn_preset;
+  paused = !!st.paused;
+  document.getElementById('btn-pause').textContent = paused ? '继续' : '暂停';
+  const ports = Object.entries(st.udp_ports || {}).map(([p, s]) => `${p}:${s}`).join(' | ');
+  document.getElementById('udp-txt').textContent = `UDP 端口：${ports || '—'}`;
+  updateDevicesUI(st.devices, st.selected_device);
+  if (st.last_analysis) applyAnalysis(st.last_analysis);
+}
+
+async function postJson(url, body) {
+  const r = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  return r.json();
+}
+
+async function pushSource() {
+  const mode = document.getElementById('src-mode').value;
+  document.getElementById('wrap-ws-url').style.display = mode === 'ws_bridge' ? 'flex' : 'none';
+  document.getElementById('wrap-speed').style.display = mode === 'replay' ? 'flex' : 'none';
+  const st = await postJson('/api/imu/source', {
+    mode,
+    ws_url: document.getElementById('ws-url').value,
+    replay_speed: Number(document.getElementById('replay-speed').value),
+    paused
+  });
+  applyStatus(st);
+}
+
+document.getElementById('src-mode').addEventListener('change', pushSource);
+document.getElementById('replay-speed').addEventListener('change', pushSource);
+document.getElementById('ws-url').addEventListener('change', pushSource);
+document.getElementById('btn-pause').addEventListener('click', () => { paused = !paused; pushSource(); });
+
+document.getElementById('dev-select').addEventListener('change', async (e) => {
+  waveBuf = [];
+  const res = await postJson('/api/imu/config', { device_id: e.target.value });
+  applyStatus(res);
+});
+document.getElementById('scale-select').addEventListener('change', async (e) => {
+  waveBuf = [];
+  const res = await postJson('/api/imu/config', { full_scale_g: Number(e.target.value) });
+  applyStatus(res);
+});
+document.getElementById('sn-select').addEventListener('change', async (e) => {
+  const res = await postJson('/api/imu/config', { sn_preset: e.target.value });
+  applyStatus(res);
+});
+document.getElementById('btn-cal').addEventListener('click', async () => {
+  const res = await postJson('/api/imu/calibrate', { device_id: document.getElementById('dev-select').value });
+  if (!res.ok) alert(res.error || '标定失败');
+});
+document.getElementById('btn-reset').addEventListener('click', async () => {
+  await postJson('/api/imu/reset_damage', { device_id: document.getElementById('dev-select').value });
+});
+
+document.getElementById('tab-wav').addEventListener('click', () => {
+  specMode = 'wavelet';
+  document.getElementById('tab-wav').classList.add('on');
+  document.getElementById('tab-fft').classList.remove('on');
+  renderSpec(lastAnalysis);
+});
+document.getElementById('tab-fft').addEventListener('click', () => {
+  specMode = 'fft';
+  document.getElementById('tab-fft').classList.add('on');
+  document.getElementById('tab-wav').classList.remove('on');
+  renderSpec(lastAnalysis);
+});
+
+function connectWs() {
+  const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+  const ws = new WebSocket(`${proto}//${location.host}/ws/imu`);
+  ws.onopen = () => {
+    document.getElementById('ws-dot').className = 'dot ok';
+    document.getElementById('ws-txt').textContent = 'WebSocket 实时已连接';
+  };
+  ws.onmessage = (ev) => {
+    const msg = JSON.parse(ev.data);
+    if (msg.type === 'status') {
+      applyStatus(msg);
+    } else if (msg.type === 'wave') {
+      if (msg.az_g && msg.az_g.length) {
+        waveBuf.push(...msg.az_g);
+        if (waveBuf.length > MAX_WAVE) waveBuf = waveBuf.slice(waveBuf.length - MAX_WAVE);
+        if (!waveTimer) {
+          waveTimer = setTimeout(() => { waveTimer = null; renderWave(); }, 45);
+        }
+      }
+      updateDevicesUI(msg.devices, msg.device_id);
+    } else if (msg.type === 'analysis') {
+      applyAnalysis(msg);
+    }
+  };
+  ws.onclose = () => {
+    document.getElementById('ws-dot').className = 'dot warn';
+    document.getElementById('ws-txt').textContent = 'WebSocket 已断开，重连中...';
+    setTimeout(connectWs, 1500);
+  };
+}
+
+fetch('/api/imu/status').then(r => r.json()).then(applyStatus).catch(() => {});
+connectWs();
+</script>
+</body>
+</html>

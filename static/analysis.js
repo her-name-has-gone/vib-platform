@@ -2,7 +2,7 @@
    数值横轴(预测能画到未来); 单条"实际"线 + 不可见段灰底纹; 每模型 P50 + P10-P90 带;
    origin 拖动回测; 默认视图=末尾窗口(历史尾部+预测) */
 (function(){
-  const GREY = '#999999', ACTUAL = '#333333', COLORS = ['#2f6fed', '#2e9e5b', '#d98a2e'];
+  const GREY = '#666666', ACTUAL = '#333333', COLORS = ['#2f6fed', '#2e9e5b', '#d98a2e'];
 function hexRgba(hex, a){
   const h = hex.replace('#', '');
   return `rgba(${parseInt(h.slice(0,2),16)},${parseInt(h.slice(2,4),16)},${parseInt(h.slice(4,6),16)},${a})`;
@@ -68,7 +68,7 @@ function blend(hex, a){
       models.filter(m=>selected.has(m.key)).forEach(m=>{
         const mm = modelMetrics(m.key);
         if (!mm) return;
-        chips.push(`<div class="chip"><span style="color:${m.color}">●</span> ${m.name} <b>WAPE ${isFinite(mm.wape)?mm.wape.toFixed(1)+'%':'—'} · MAE ${mm.mae.toFixed(4)} · 覆盖 ${mm.cov.toFixed(0)}% (期望80%)</b></div>`);
+        chips.push(`<div class="chip"><span style="color:${m.color}">●</span> ${m.name} <b style="font-size:13px">回测命中 ${mm.cov.toFixed(0)}%</b> <span style="color:#666;font-size:12px">（平均误差约为信号幅度的 ${isFinite(mm.wape)?mm.wape.toFixed(0):'—'}%，越小越好）</span></div>`);
       });
       const elapsed = Math.max(...models.filter(m=>selected.has(m.key)&&results[m.key]).map(m=>results[m.key].elapsed||0));
       if (elapsed) chips.push(`<div class="chip">耗时 <b>${elapsed}s</b></div>`);
@@ -92,14 +92,14 @@ function blend(hex, a){
                  lineStyle:{color:'#d98a2e',width:1.5,type:'dashed'}}]}});
       // 底色标记: 专用底层系列 (markArea 透明被忽略, 用预烘焙色)
       ser.push({name:'_marks', type:'line', data:[], silent:true, z:0, zlevel:0,
-        markArea:{silent:true, label:{show:true, position:'insideTop', fontSize:10},
+        markArea:{silent:true, label:{show:true, position:'insideTop', fontSize:12},
           data:[
             ...(seen0>0 ? [[{name:'模型不可见', xAxis:0,
-              itemStyle:{color:blend('#000000', 0.07)}, label:{color:'#666666', fontSize:11}}, {xAxis:seen0-1}]] : []),
+              itemStyle:{color:blend('#000000', 0.07)}, label:{color:'#666666', fontSize:12}}, {xAxis:seen0-1}]] : []),
             ...(seen0<o ? [[{name:'模型读取窗口', xAxis:seen0,
-              itemStyle:{color:blend('#2f6fed', 0.12)}, label:{color:'#2f6fed', fontSize:11}}, {xAxis:o}]] : []),
+              itemStyle:{color:blend('#2f6fed', 0.12)}, label:{color:'#2f6fed', fontSize:12}}, {xAxis:o}]] : []),
             ...(heldLen>0 ? [[{name:'隐藏段(评分)', xAxis:o+1,
-              itemStyle:{color:blend('#d98a2e', 0.28)}, label:{color:'#b07a20', fontSize:11}}, {xAxis:o+heldLen}]] : [])
+              itemStyle:{color:blend('#d98a2e', 0.28)}, label:{color:'#b07a20', fontSize:12}}, {xAxis:o+heldLen}]] : [])
           ]}});
       // 每模型: P10-P90 区间带(custom 逐点矩形, 免疫 dataZoom 与堆叠面积的冲突) + P50 线
       ms.forEach(m=>{
@@ -138,13 +138,13 @@ function blend(hex, a){
       }
       const opts = {
         animation:false,
-        legend:{show:true, textStyle:{color:'#666666', fontSize:11}, top:2, left:10,
+        legend:{show:true, textStyle:{color:'#666666', fontSize:12}, top:2, left:10,
           data:['实际', ...ms.map(m=>m.name+' P50')]},
         grid:{left:50,right:14,top:30,bottom:36},
         tooltip:{trigger:'axis', formatter:tooltipFmt, backgroundColor:'#ffffff', borderColor:'#e6e6e6', textStyle:{color:'#262626'}},
-        xAxis:{type:'value', min:0, max:maxX, axisLabel:{color:GREY,fontSize:10, formatter:v=>Math.round(v)},
+        xAxis:{type:'value', min:0, max:maxX, axisLabel:{color:GREY,fontSize:12, formatter:v=>Math.round(v)},
           splitLine:{lineStyle:{color:'#ececec'}}},
-        yAxis:{type:'value', scale:true, axisLabel:{color:'#666666',fontSize:10},
+        yAxis:{type:'value', scale:true, axisLabel:{color:'#666666',fontSize:12},
           splitLine:{lineStyle:{color:'#ececec'}}},
         dataZoom:[{type:'inside', start:startPct, end:endPct},
                   {type:'slider', height:16, bottom:4, start:startPct, end:endPct,
@@ -168,21 +168,21 @@ function blend(hex, a){
         if (name === '实际'){
           const v = Array.isArray(p.value) ? p.value[1] : p.value;
           const held = x > o;
-          s += `<br>${held?'实际值（回测隐藏段）':'实际值'}: <b>${v}</b>`;
+          s += `<br>${held?'实际值（回测隐藏段）':'实际值'}: <b>${fmt(v)}</b>`;
         } else if (name.endsWith('P50')){
           const nm = name.replace(' P50','');
           const m = models.find(x=>x.name===nm);
           const d = m ? results[m.key] : null;
           const k = x - (o+1);
           if (d && k>=0 && k<d.median.length)
-            s += `<br>${nm} 预测中值 P50: <b>${d.median[k].toFixed(4)}</b>`;
+            s += `<br>${nm} 预测中值 P50: <b>${fmt(d.median[k])}</b>`;
         } else if (name.endsWith('P10-P90')){
           const nm = name.replace(' P10-P90','');
           const m = models.find(x=>x.name===nm);
           const d = m ? results[m.key] : null;
           const k = x - (o+1);
           if (d && k>=0 && k<d.median.length)
-            s += `<br>${nm} 80%预测区间: <b>[${d.q10[k].toFixed(4)} ~ ${d.q90[k].toFixed(4)}]</b>`;
+            s += `<br>${nm} 80%预测区间: <b>[${fmt(d.q10[k])} ~ ${fmt(d.q90[k])}]</b>`;
         }
       });
       return s;
@@ -195,12 +195,12 @@ function blend(hex, a){
       const o = origin >= 0 ? origin : n-1;
       const ctx = series.slice(Math.max(0, o+1-context), o+1);
       const held = (o < n-1) ? series.slice(o+1, Math.min(o+1+horizon, n)) : [];
-      cfg.statusEl.textContent = held.length ? '回测中…（对隐藏段评分）' : '预测中…';
+      cfg.statusEl.textContent = held.length ? '正在回测：模型只看到虚线左边的数据，右边它不知道…' : '预测中…';
       const jobs = models.filter(m=>selected.has(m.key)).map(m=>
         fetch('/api/forecast_json', {method:'POST', headers:{'Content-Type':'application/json'},
           body:JSON.stringify({series:ctx, horizon, context:Math.min(context, ctx.length), model:m.key})})
         .then(r=>r.json()).then(d=>{ results[m.key] = {...d, heldout:held}; })
-        .catch(e=>{ cfg.statusEl.textContent = '出错: '+e.message; }));
+        .catch(e=>{ cfg.statusEl.textContent = '预测失败，请稍后重试（' + e.message + '）'; }));
       Promise.all(jobs).then(()=>{
         const scoring = held.length > 0;
         const parts = models.filter(m=>selected.has(m.key)).map(m=>{
@@ -209,13 +209,20 @@ function blend(hex, a){
           return `${m.name}: 已预测 ${horizon} 步`;
         });
         cfg.statusEl.textContent = (scoring?
-          `回测: origin 在点 ${o+1}，其后 ${held.length} 点隐藏并评分（预测超出数据末端的部分不计分）。`:'') + ' ' + parts.join(' | ');
+          `正在回测：虚线右边 ${held.length} 点是模型没见过的考场，灰色真实线就是答卷答案。`:'') + ' ' + parts.join(' | ');
         draw(); renderMetrics(); renderTable();
       });
     }
     function schedule(){ clearTimeout(timer); timer = setTimeout(rerun, 500); }
 
     // ---- 表格 ----
+    // 数值格式：按量级自适应小数位（≥100:0位 / ≥10:1位 / ≥1:2位 / <1:3位），避免假精度
+    function fmt(v){
+      if (v == null || !isFinite(v)) return '—';
+      const a = Math.abs(v);
+      const d = a >= 100 ? 0 : a >= 10 ? 1 : a >= 1 ? 2 : 3;
+      return v.toFixed(d);
+    }
     function renderTable(){
       const t = el(cfg.tableEl);
       if (!t) return;
@@ -226,14 +233,14 @@ function blend(hex, a){
       const n = series.length;
       const o = origin >= 0 ? origin : n-1;
       const ms = models.filter(m=>selected.has(m.key)&&results[m.key]);
-      const head = `<tr><th>时间</th><th>实际</th>${ms.map(m=>`<th colspan="3" style="color:${m.color}">${m.name} P10 · P50 · P90</th>`).join('')}</tr>`;
+      const head = `<tr><th>${tArr?'时间(ms)':'采样点'}</th><th>实际</th>${ms.map(m=>`<th colspan="3" style="color:${m.color}">${m.name} P10 · P50 · P90</th>`).join('')}</tr>`;
       const rows = [];
       const start = Math.max(0, o-30);
       for (let i=start; i<n; i++){
         const p = i-o-1, held = i>o;
         const cell = ms.map(m=>{ const d=results[m.key];
-          return p>=0&&p<d.median.length? `<td>${d.q10[p].toFixed(4)}</td><td>${d.median[p].toFixed(4)}</td><td>${d.q90[p].toFixed(4)}</td>`:`<td></td><td></td><td></td>`; }).join('');
-        rows.push(`<tr${held?' style="background:rgba(255,170,60,0.12)"':''}><td>${tArr&&tArr[i]!=null?tArr[i]+' ms':i}</td><td class="${held?'held':''}">${series[i]}</td>${cell}</tr>`);
+          return p>=0&&p<d.median.length? `<td>${fmt(d.q10[p])}</td><td>${fmt(d.median[p])}</td><td>${fmt(d.q90[p])}</td>`:`<td></td><td></td><td></td>`; }).join('');
+        rows.push(`<tr${held?' style="background:rgba(255,170,60,0.12)"':''}><td>${tArr&&tArr[i]!=null?tArr[i]:i}</td><td class="${held?'held':''}">${fmt(series[i])}</td>${cell}</tr>`);
       }
       t.innerHTML = `<table>${head}${rows.join('')}</table>`;
     }
@@ -250,7 +257,7 @@ function blend(hex, a){
       for (let i=0;i<n;i++){
         const p = i-o-1;
         const cells = ms.map(m=>{ const d=results[m.key];
-          return p>=0&&p<d.median.length? `${d.q10[p].toFixed(4)},${d.median[p].toFixed(4)},${d.q90[p].toFixed(4)}` : ',,';
+          return p>=0&&p<d.median.length? `${fmt(d.q10[p])},${fmt(d.median[p])},${fmt(d.q90[p])}` : ',,';
         }).join(',');
         csv += `${tArr&&tArr[i]!=null?tArr[i]:i},${series[i]},${cells}\n`;
       }

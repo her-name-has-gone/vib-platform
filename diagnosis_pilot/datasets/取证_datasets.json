@@ -1,0 +1,184 @@
+{
+ "cssLinks": [
+  "/static/base.css"
+ ],
+ "dom": {
+  "a": 11,
+  "body": 1,
+  "button": 13,
+  "canvas": 0,
+  "footer": 1,
+  "h1": 1,
+  "h1Texts": [
+   "开源振动数据集"
+  ],
+  "h2": 1,
+  "h3": 12,
+  "header": 1,
+  "html": 1,
+  "img": 0,
+  "input": 4,
+  "main": 0,
+  "nav": 1,
+  "select": 1,
+  "svg": 0,
+  "table": 0
+ },
+ "overflow": {
+  "docClientH": 1080,
+  "docClientW": 1920,
+  "docScrollH": 1080,
+  "docScrollW": 1920,
+  "horiz": false,
+  "vert": false
+ },
+ "page": {
+  "title": "开源振动数据集",
+  "url": "http://192.168.12.239:8900/datasets",
+  "viewport": [
+   1920,
+   1080
+  ]
+ },
+ "scripts": [
+  "/static/echarts.min.js",
+  "/static/analysis.js"
+ ],
+ "styles": {
+  "bgColors": [
+   [
+    "rgba(0, 0, 0, 0)",
+    117
+   ],
+   [
+    "rgb(250, 250, 250)",
+    36
+   ],
+   [
+    "rgb(255, 255, 255)",
+    19
+   ],
+   [
+    "rgb(232, 245, 236)",
+    12
+   ],
+   [
+    "rgb(47, 111, 237)",
+    1
+   ]
+  ],
+  "fontFamilies": [
+   [
+    "\"Microsoft YaHei\", system-ui, sans-serif",
+    167
+   ],
+   [
+    "Arial",
+    18
+   ]
+  ],
+  "fontSizes": [
+   "11px",
+   "12px",
+   "13px",
+   "13.3333px",
+   "14px",
+   "15px",
+   "16px",
+   "17px"
+  ],
+  "positioned": 0,
+  "spacing": [
+   [
+    "0px/0px",
+    85
+   ],
+   [
+    "0px/2px",
+    48
+   ],
+   [
+    "0px/16px",
+    14
+   ],
+   [
+    "8px/0px",
+    13
+   ],
+   [
+    "0px/6px",
+    13
+   ],
+   [
+    "0px/12px",
+    2
+   ],
+   [
+    "2px/0px",
+    2
+   ],
+   [
+    "6px/0px",
+    2
+   ],
+   [
+    "0px/18px",
+    1
+   ],
+   [
+    "0px/14px",
+    1
+   ],
+   [
+    "10px/8px",
+    1
+   ],
+   [
+    "0px/3px",
+    1
+   ]
+  ],
+  "textColors": [
+   [
+    "rgb(38, 38, 38)",
+    57
+   ],
+   [
+    "rgb(47, 111, 237)",
+    57
+   ],
+   [
+    "rgb(153, 153, 153)",
+    26
+   ],
+   [
+    "rgb(18, 18, 18)",
+    14
+   ],
+   [
+    "rgb(85, 85, 85)",
+    13
+   ],
+   [
+    "rgb(46, 158, 91)",
+    12
+   ],
+   [
+    "rgb(16, 16, 16)",
+    2
+   ],
+   [
+    "rgb(102, 102, 102)",
+    2
+   ],
+   [
+    "rgb(247, 247, 247)",
+    1
+   ],
+   [
+    "rgb(224, 161, 61)",
+    1
+   ]
+  ]
+ }
+}

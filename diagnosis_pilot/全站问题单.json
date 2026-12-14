@@ -1,0 +1,172 @@
+{
+  "meta": {
+    "scope": "全站 5 页（首页/Playground/数据展示/模型库/分类演示）",
+    "resolutions": ["1366x768", "1920x1080"],
+    "coverage": "每页含全页长图与交互展开视图（数据集案例详情、Playground表格、分类查询结果）",
+    "diagnosed_by": "ZCode自查（代码+DOM取证，非API模型）",
+    "date": "2026-12-11"
+  },
+  "issues": [
+    {
+      "id": "S1",
+      "priority": "P0",
+      "page": "全站",
+      "dimension": "视觉一致性（根因级）",
+      "problem": "设计系统碎片化：5 个页面各内联一份 <style> 重复定义 token/header/button，base.css 形同虚设",
+      "evidence": {"type": "code", "ref": "home.html L6-74 / index.html L7-50 / datasets.html L7-71 / models.html L6-27 / classify.html L6-52",
+        "value": "5 份重复 :root；header 样式 5 处不一致（padding 12px 28px vs 12px 24px；nav hover 色 --head vs --acc）；button 样式被各页覆盖（index L31 全实心 vs classify L18 全描边）；base.css 仅被引用未被复用", "expect": "全站一份共享 CSS（token+公共组件），页面内联只留页面特有样式"},
+      "target": "抽出共享 stylesheet（tokens+header/nav/button/card/panel/footer），5 页内联 <style> 只保留页面特有规则；改一处全站生效",
+      "confidence": "确凿"
+    },
+    {
+      "id": "S2",
+      "priority": "P1",
+      "page": "全站",
+      "dimension": "视觉一致性",
+      "problem": "灰阶 7 种、裸色值散布各页",
+      "evidence": {"type": "code", "ref": "全站取证 textColors + 各页内联样式",
+        "value": "灰阶 #121212/#262626/#555/#666/#777/#999/#aab 共 7 档（标准 3-4 档）；裸色 #555/#666/#777/#aab/#fafafa/#efefef/#f2f2f2/#f0f0f0/#d0d0d0/#e0a13d/#2459c4/#8fd3ff/#b98a2e/#e8f5ec/#e05d5d/#f5f5f5 未 token 化", "expect": "文字灰 ≤4 档且全部走语义 token"},
+      "target": "灰阶收敛为 --head/--txt/--dim2/--dim 四档 token，功能色收敛 --acc/--ok/--warn/--bad，全站无裸色",
+      "confidence": "确凿"
+    },
+    {
+      "id": "S3",
+      "priority": "P1",
+      "page": "全站",
+      "dimension": "视觉一致性 + 数据可读性",
+      "problem": "字号阶梯混乱（6~11 档/页），图表轴标签 7~10px 低于可读下限",
+      "evidence": {"type": "code", "ref": "全站取证 fontSizes",
+        "value": "首页 11 档(9~40px)/Playground 8 档/datasets 8 档/models 6 档/classify 9 档(7~42px)；ECharts 轴字：home hero 9px、datasets cmp 9px、classify gallery 7px、classify qchart 9px、analysis.js 10px", "expect": "每页 ≤5 档；轴字 ≥12px"},
+      "target": "全站字号收敛为 11/13/15/20/28 五档 token；所有 ECharts axisLabel fontSize ≥12px",
+      "confidence": "确凿"
+    },
+    {
+      "id": "S4",
+      "priority": "P1",
+      "page": "全站",
+      "dimension": "视觉一致性",
+      "problem": "间距非 4 倍数；原生 select 未定制（13.3333px/Arial）",
+      "evidence": {"type": "code", "ref": "全站取证 spacing",
+        "value": "13px padding×12（home .dcard）、11px（.cta）、14px（.fcard/.mcard/多页 gap）、5px（.chip/.sim-item）、3px/2px/18px 等；select 计算字号 13.3333px、字体 Arial（浏览器默认）", "expect": "间距只用 4 的倍数；控件显式定制"},
+      "target": "margin/padding/gap 全部改为 4 的倍数（13→12、11→12、14→16、5→4、3→4）；select 显式 font-family/font-size/padding",
+      "confidence": "确凿"
+    },
+    {
+      "id": "S5",
+      "priority": "P2",
+      "page": "全站",
+      "dimension": "组件与交互（可访问性）",
+      "problem": "全站无 :focus-visible 焦点态；可点 div（.mcard/.case/卡片）键盘不可达",
+      "evidence": {"type": "code", "ref": "base.css 及各页内联样式", "value": "无任何 focus/focus-visible 规则；.mcard/.card 为 div+cursor:pointer，无 tabindex/role", "expect": "键盘 Tab 到每个可聚焦元素有可见焦点圈"},
+      "target": "共享 CSS 补 :focus-visible（2px 焦点圈，对比≥3:1）；可点 div 补 tabindex/role 或改语义元素",
+      "confidence": "确凿"
+    },
+    {
+      "id": "S6",
+      "priority": "P2",
+      "page": "首页/分类演示",
+      "dimension": "组件与交互（响应式）",
+      "problem": "部分 ECharts 图无窗口缩放处理：窗口 <1150px 时首页横向溢出 3 倍",
+      "evidence": {"type": "code", "ref": "home.html L187（无 ResizeObserver）；classify.html L144/179/207（无）",
+        "value": "375px 视口实测 canvas 1090px vs 容器 304px，docScrollW=1135 vs 360；analysis.js L27 已有 ResizeObserver（Playground/数据展示主图正常）；1366/1920 桌面口径无溢出", "expect": "所有图表随容器缩放"},
+      "target": "home hero-chart 与 classify 的 cm/qchart/gallery 全部挂 ResizeObserver",
+      "confidence": "确凿"
+    },
+    {
+      "id": "S7",
+      "priority": "P2",
+      "page": "首页/模型库/数据展示",
+      "dimension": "状态系统",
+      "problem": "初始化 fetch 无 .catch，失败时静默空白",
+      "evidence": {"type": "code", "ref": "home.html L154-171 / models.html L39-54 / datasets.html L166", "value": "三个 fetch 链均无 .catch 分支", "expect": "失败显示错误态（发生了什么+重试）"},
+      "target": "补 .catch：渲染错误提示+重试按钮",
+      "confidence": "确凿"
+    },
+    {
+      "id": "H-02",
+      "priority": "P1",
+      "page": "首页",
+      "dimension": "数据可读性",
+      "problem": "hero 图无标题、轴无单位、预测/实测同线型只靠颜色区分",
+      "evidence": {"type": "code", "ref": "home.html L188-198",
+        "value": "setOption 无 title；xAxis/yAxis 无单位（实为采样点序号）；axisLabel 9px；实际 #333 实线 vs 预测 #2f6fed 实线，仅颜色区分", "expect": "结论式标题、轴带单位、轴字≥12px、预测=虚线/实测=实线、图例"},
+      "target": "补标题与轴单位、轴字 12px、预测中值改虚线、加图例",
+      "confidence": "确凿"
+    },
+    {
+      "id": "H-03",
+      "priority": "P2",
+      "page": "首页",
+      "dimension": "第一印象",
+      "problem": "功能卡\"截图区\"用 emoji 占位；全站 img=0 无任何真实界面截图",
+      "evidence": {"type": "code", "ref": "home.html L110-126 + 全站取证 img=0", "value": ".shot 为 📈🗂️🧠🔍🏷️ emoji 40px；五页 img 总数 0", "expect": "功能卡展示真实页面截图"},
+      "target": "功能卡替换为各页真实截图或示意图",
+      "confidence": "确凿"
+    },
+    {
+      "id": "PG-01",
+      "priority": "P1",
+      "page": "Playground/数据展示",
+      "dimension": "数据可读性",
+      "problem": "表格/tooltip/CSV 数值固定 4 位小数（传感器噪声级假精度）；表格时间列无单位",
+      "evidence": {"type": "code", "ref": "analysis.js L178/185/235/253", "value": "toFixed(4) 全文使用；表格首列 '409' 无 ms 单位（有 tArr 时才带 ms，否则裸数字）", "expect": "精度=测量精度；单位放表头"},
+      "target": "数值 toFixed(2~3) 或按量级自适应；表头列名带单位（'时间(ms)'）",
+      "confidence": "确凿"
+    },
+    {
+      "id": "PG-02",
+      "priority": "P2",
+      "page": "Playground",
+      "dimension": "组件与交互",
+      "problem": "模型卡（.mcard）无 hover 反馈",
+      "evidence": {"type": "code", "ref": "index.html L44", "value": ".mcard 仅 cursor:pointer，无 :hover 规则", "expect": "可点元素有 hover 反馈"},
+      "target": ".mcard:hover 边框/底色变化",
+      "confidence": "确凿"
+    },
+    {
+      "id": "DS-01",
+      "priority": "P2",
+      "page": "数据展示/模型库",
+      "dimension": "信息架构（语义）",
+      "problem": "两页无 <main> 语义元素（内容直接挂 body），且无页面 h1 层级差异",
+      "evidence": {"type": "code", "ref": "datasets.html L81 / models.html L36 + 取证 main=0", "value": "取证 main 计数：datasets=0、models=0；首页/Playground/分类=1", "expect": "每页唯一 <main>"},
+      "target": "内容包进 <main>",
+      "confidence": "确凿"
+    },
+    {
+      "id": "CL-02",
+      "priority": "P2",
+      "page": "分类演示",
+      "dimension": "视觉一致性",
+      "problem": ".per-class-table .fill 使用 !important（覆盖冲突信号）",
+      "evidence": {"type": "code", "ref": "classify.html L50", "value": "background:#2f6fed !important", "expect": "无 !important"},
+      "target": "去掉 !important，用更具体选择器",
+      "confidence": "确凿"
+    },
+    {
+      "id": "CL-03",
+      "priority": "P2",
+      "page": "分类演示",
+      "dimension": "组件与交互（可访问性）",
+      "problem": "每类识别率进度条无语义（进度值只靠颜色块宽度）",
+      "evidence": {"type": "code", "ref": "classify.html L129-135", "value": "tr 内含裸 td + div.fill 宽度百分比，无 role/progressbar/aria 属性", "expect": "进度语义可被读屏理解"},
+      "target": "加 role=\"progressbar\" + aria-valuenow 或保留文本百分比（已有）为唯一语义载体",
+      "confidence": "推断"
+    },
+    {
+      "id": "S8",
+      "priority": "P2",
+      "page": "首页",
+      "dimension": "视觉一致性",
+      "problem": "首页 footer 无站内导航（其余 4 页均有）",
+      "evidence": {"type": "code", "ref": "home.html L145-149 vs datasets.html L323-327", "value": "首页 footer 仅模型/数据/文档三行；其余页 footer 含 5 链接导航", "expect": "footer 结构全站一致"},
+      "target": "首页 footer 补导航链接或全站统一 footer 组件",
+      "confidence": "确凿"
+    }
+  ],
+  "unverified": [
+    "审美维度（配色协调/留白气质/第一印象视觉质感）：本会话模型无图像输入，截图已存 diagnosis_pilot 各页目录，待 Kimi/千问视觉复评或用户目视",
+    "分类页 gallery 波形轴 7px 的可读性影响程度（确凿低于标准，但影响面小）",
+    "Playground 表格 96 行无分页在 1366x768 下的滚动体验（表格视图已取证，未见溢出）"
+  ]
+}

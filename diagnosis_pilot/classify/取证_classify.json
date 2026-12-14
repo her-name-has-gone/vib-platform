@@ -1,0 +1,176 @@
+{
+ "cssLinks": [
+  "/static/base.css"
+ ],
+ "dom": {
+  "a": 10,
+  "body": 1,
+  "button": 3,
+  "canvas": 9,
+  "footer": 1,
+  "h1": 1,
+  "h1Texts": [
+   "分类演示"
+  ],
+  "h2": 0,
+  "h3": 3,
+  "header": 1,
+  "html": 1,
+  "img": 0,
+  "input": 1,
+  "main": 1,
+  "nav": 1,
+  "select": 2,
+  "svg": 0,
+  "table": 1
+ },
+ "overflow": {
+  "docClientH": 1080,
+  "docClientW": 1905,
+  "docScrollH": 1426,
+  "docScrollW": 1905,
+  "horiz": false,
+  "vert": true
+ },
+ "page": {
+  "title": "分类演示",
+  "url": "http://192.168.12.239:8900/classify",
+  "viewport": [
+   1920,
+   1080
+  ]
+ },
+ "scripts": [
+  "/static/echarts.min.js"
+ ],
+ "styles": {
+  "bgColors": [
+   [
+    "rgba(0, 0, 0, 0)",
+    117
+   ],
+   [
+    "rgb(255, 255, 255)",
+    12
+   ],
+   [
+    "rgb(47, 111, 237)",
+    5
+   ],
+   [
+    "rgb(208, 208, 208)",
+    4
+   ]
+  ],
+  "fontFamilies": [
+   [
+    "\"Microsoft YaHei\", system-ui, sans-serif",
+    125
+   ],
+   [
+    "Arial",
+    13
+   ]
+  ],
+  "fontSizes": [
+   "11px",
+   "12px",
+   "13px",
+   "13.3333px",
+   "14px",
+   "16px",
+   "17px",
+   "30px",
+   "42px"
+  ],
+  "positioned": 9,
+  "spacing": [
+   [
+    "0px/0px",
+    100
+   ],
+   [
+    "0px/3px",
+    12
+   ],
+   [
+    "0px/14px",
+    4
+   ],
+   [
+    "0px/8px",
+    4
+   ],
+   [
+    "0px/6px",
+    3
+   ],
+   [
+    "0px/5px",
+    2
+   ],
+   [
+    "0px/16px",
+    2
+   ],
+   [
+    "10px/0px",
+    2
+   ],
+   [
+    "0px/12px",
+    1
+   ],
+   [
+    "0px/18px",
+    1
+   ],
+   [
+    "6px/0px",
+    1
+   ],
+   [
+    "14px/26px",
+    1
+   ]
+  ],
+  "textColors": [
+   [
+    "rgb(38, 38, 38)",
+    91
+   ],
+   [
+    "rgb(47, 111, 237)",
+    17
+   ],
+   [
+    "rgb(153, 153, 153)",
+    14
+   ],
+   [
+    "rgb(18, 18, 18)",
+    6
+   ],
+   [
+    "rgb(102, 102, 102)",
+    5
+   ],
+   [
+    "rgb(85, 85, 85)",
+    2
+   ],
+   [
+    "rgb(255, 255, 255)",
+    1
+   ],
+   [
+    "rgb(46, 158, 91)",
+    1
+   ],
+   [
+    "rgb(224, 93, 93)",
+    1
+   ]
+  ]
+ }
+}

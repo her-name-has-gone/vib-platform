@@ -3,56 +3,30 @@
 <head>
 <meta charset="utf-8">
 <title>振动时序预测 Playground</title>
-<script src="/static/echarts.min.js?v=2"></script>
+<script src="/static/echarts.min.js?v=20261211"></script>
 <style>
-  :root { --bg:#f7f7f7; --panel:#ffffff; --line:#e6e6e6; --txt:#262626; --dim:#999999; --head:#121212; --acc:#121212; }
-  * { box-sizing:border-box; }
-  body { margin:0; background:var(--bg); color:var(--txt); font-family:"Microsoft YaHei",system-ui,sans-serif; display:flex; flex-direction:column; height:100vh; }
-  header { display:flex; align-items:center; gap:24px; padding:12px 24px; border-bottom:1px solid var(--line); }
-  header h1 { font-size:18px; margin:0; }
-  header nav a { color:var(--dim); text-decoration:none; margin-right:16px; font-size:14px; }
-  header nav a.active, header nav a:hover { color:var(--acc); }
+  /* Playground 特有（公共样式见 base.css） */
+  body { display:flex; flex-direction:column; min-height:100vh; }
   .wrap { display:flex; flex:1; min-height:0; }
-  aside { width:320px; padding:18px; border-right:1px solid var(--line); overflow-y:auto; }
-  main { flex:1; min-width:0; padding:16px 22px; overflow-y:auto; }
-  .box { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:14px; margin-bottom:14px; }
-  .box h3 { margin:0 0 10px; font-size:14px; color:var(--dim); font-weight:normal; }
-  label { display:block; font-size:13px; color:var(--dim); margin:8px 0 4px; }
-  select { width:100%; background:#ffffff; color:var(--txt); border:1px solid var(--line); border-radius:6px; padding:8px; font-size:13px; }
-  .upload-zone { border:1px dashed var(--line); border-radius:8px; padding:12px; text-align:center; color:var(--dim); font-size:12px; cursor:pointer; }
+  aside { width:320px; padding:var(--sp-4); border-right:1px solid var(--line); overflow-y:auto; }
+  main { flex:1; min-width:0; padding:var(--sp-4) var(--sp-6); overflow-y:auto; }
+  .box { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:var(--sp-4); margin-bottom:var(--sp-4); }
+  .box h3 { margin:0 0 var(--sp-2); font-size:var(--fs-sm); color:var(--dim); font-weight:normal; }
+  label { display:block; font-size:var(--fs-sm); color:var(--dim); margin:var(--sp-2) 0 var(--sp-1); }
+  select { width:100%; }
+  .upload-zone { border:1px dashed var(--line); border-radius:8px; padding:var(--sp-3); text-align:center; color:var(--dim); font-size:var(--fs-xs); cursor:pointer; }
+  .upload-zone small { font-size:var(--fs-xs); }
   .upload-zone:hover { border-color:var(--acc); color:var(--acc); }
-  #fileinfo { font-size:12px; color:var(--acc); margin-top:6px; min-height:14px; }
-  .controls { display:flex; flex-wrap:wrap; gap:14px; align-items:flex-end; margin-bottom:8px; }
-  .ctl { min-width:180px; }
-  .ctl label { font-size:12px; margin:0 0 4px; }
-  .ctl label .val { float:right; color:var(--acc); }
-  input[type=range] { width:100%; accent-color:var(--acc); }
-  .btnrow { display:flex; gap:8px; }
-  button { background:var(--acc); color:#f7f7f7; border:none; border-radius:6px; padding:8px 14px; font-size:13px; cursor:pointer; font-weight:600; }
-  button.sec { background:transparent; border:1px solid var(--line); color:var(--dim); }
-  button.on { background:var(--acc); color:#f7f7f7; }
-  .chips { display:flex; gap:10px; flex-wrap:wrap; margin:6px 0 8px; }
-  .chip { background:#fafafa; border:1px solid var(--line); border-radius:6px; padding:5px 12px; font-size:12px; color:var(--dim); }
-  .chip b { color:var(--acc); font-size:13px; }
-  #chart { width:100%; height:320px; }
-  #table { width:100%; max-height:320px; overflow-y:auto; display:none; font-size:12px; }
-  #table table { width:100%; border-collapse:collapse; }
-  #table th, #table td { border:1px solid var(--line); padding:4px 10px; text-align:right; font-family:Consolas,monospace; }
-  #table th { position:sticky; top:0; background:#f2f2f2; color:var(--dim); }
-  #table td.held { color:#e0a13d; }
-  #status { font-size:12px; color:var(--dim); margin-top:8px; }
-  .mcard { display:flex; align-items:center; gap:8px; background:#fafafa; border:1px solid var(--line); border-radius:6px; padding:8px 10px; margin-bottom:8px; cursor:pointer; }
-  .mcard.sel { border-color:var(--acc); background:#efefef; }
-  .mdot { width:10px; height:10px; border-radius:50%; flex:none; }
-  .mname { font-size:13px; }
-  .mmeta { font-size:11px; color:var(--dim); margin-left:auto; }
+  #fileinfo { font-size:var(--fs-xs); color:var(--acc); margin-top:var(--sp-2); min-height:var(--sp-4); }
+  #chart { height:320px; }
   .colsel { width:100%; }
 </style>
+<link rel="stylesheet" href="/static/base.css?v=20261211b3">
 </head>
 <body>
 <header>
   <h1>振动时序预测 Playground</h1>
-  <nav><a href="/" class="active">Playground</a><a href="/datasets">数据展示</a><a href="/models">模型</a></nav>
+  <nav><a href="/">首页</a><a href="/playground" class="active">Playground</a><a href="/datasets">数据展示</a><a href="/models">模型</a><a href="/classify">分类 Lab</a></nav>
 </header>
 <div class="wrap">
   <aside>
@@ -67,7 +41,7 @@
           <option value="solar">太阳能出力（3周，小时）</option>
         </select>
       </label>
-      <div class="upload-zone" id="upzone">点击、或拖拽文件到页面任意位置上传 CSV<br><small>需含一个时间列 + 至少一个数值列；仅支持单列目标预测</small></div>
+      <div class="upload-zone" id="upzone">点击、或拖拽文件到页面任意位置上传 CSV<br><small>拖一个 CSV 进来，自动识别时间列和数值列</small></div>
       <input type="file" id="file" accept=".csv" style="display:none">
       <div id="fileinfo"></div>
       <label id="colwrap" style="display:none">要预测的列
@@ -77,7 +51,7 @@
     <div class="box">
       <h3>模型（点击选择，可多选对比）</h3>
       <div id="model-panel"></div>
-      <div style="font-size:11px;color:var(--dim)">首次选用某模型需从服务器加载权重，之后自动重跑。</div>
+      <div class="hint">首次选用某模型会自动加载（约 20 秒），之后秒开。</div>
     </div>
   </aside>
   <main>
@@ -90,14 +64,14 @@
         <button class="sec" id="vw-recent" title="默认视图: 历史尾部+预测区">最近</button>
         <button class="sec" id="vw-input" title="只看模型读取的训练窗口">模型输入</button>
         <button class="sec" id="vw-all" title="查看全部数据">全部</button>
-        <button id="run-now">重新运行</button>
+        <button class="primary" id="run-now">重新运行</button>
         <button class="sec" id="use-last">复位到最后一点</button>
         <button class="sec" id="tgl-view">表格</button>
         <button class="sec" id="exp-png">导出PNG</button>
         <button class="sec" id="exp-csv">导出CSV</button>
       </div>
     </div>
-    <div style="font-size:11px;color:var(--dim);margin-bottom:6px">预测起点：<b id="origin-ind" style="color:#e0a13d">最后一点</b> · 拖动图上琥珀色虚线进历史 = 回测（线后数据对模型隐藏并评分）；改任何设置自动重跑。</div>
+    <div class="hint">💡 拖虚线做回测 · 滚轮缩放图表 · 改任何设置自动重跑<br>预测起点：<b id="origin-ind" style="color:var(--warn)">最后一点</b> · 拖动图上琥珀色虚线进历史 = 回测（线后数据对模型隐藏并评分）</div>
     <div class="chips" id="chips"></div>
     <div id="chart"></div>
     <div id="table"></div>
@@ -105,7 +79,7 @@
   </main>
 </div>
 
-<script src="/static/analysis.js?v=14"></script>
+<script src="/static/analysis.js?v=20261211b4"></script>
 <script>
 function genSample(kind) {
   const rnd = (a,b)=>a+Math.random()*(b-a);

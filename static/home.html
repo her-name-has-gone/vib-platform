@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>振动时序分析演示平台</title>
+<style>
+  /* 首页特有（公共样式见 base.css） */
+  main { max-width:1180px; margin:0 auto; padding:0 28px 60px; width:100%; }
+
+  /* Hero 上下结构 */
+  .hero { text-align:center; padding:56px 0 var(--sp-7); }
+  .hero h1 { font-size:var(--fs-xl); margin:0 0 var(--sp-4); line-height:1.3; }
+  .hero .sub { font-size:var(--fs-md); color:var(--dim2); line-height:1.7; margin-bottom:var(--sp-6); }
+  .cta { display:inline-block; padding:var(--sp-3) var(--sp-6); border-radius:8px; text-decoration:none; font-size:var(--fs-md); margin:0 var(--sp-2); }
+  .cta.p { background:var(--acc); color:#fff; }
+  .cta.p:hover { background:var(--acc-hover); }
+  .cta.s { background:var(--panel); color:var(--txt); border:1px solid var(--line); }
+  .cta.s:hover { border-color:var(--acc); color:var(--acc); }
+
+  /* Hero 图通栏 */
+  .hero-chart-wrap { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:var(--sp-4); margin-top:var(--sp-7); }
+  .hero-chart-wrap .cap { font-size:var(--fs-xs); color:var(--dim); margin-bottom:var(--sp-2); text-align:left; }
+  #hero-chart { height:280px; }
+
+  /* 数字条统一格式 */
+  .nums { display:flex; background:var(--panel); border:1px solid var(--line); border-radius:12px; overflow:hidden; margin:var(--sp-7) 0; flex-wrap:wrap; }
+  .num { flex:1; min-width:180px; text-align:center; padding:var(--sp-5) var(--sp-4); border-right:1px solid var(--line); }
+  .num:last-child { border-right:none; }
+  .num .v { font-size:var(--fs-xl); font-weight:700; color:var(--acc); }
+  .num .k { font-size:var(--fs-sm); color:var(--dim2); margin-top:var(--sp-2); line-height:1.5; }
+  .num .k small { display:block; font-size:var(--fs-xs); color:var(--dim); margin-top:var(--sp-1); }
+
+  /* 功能卡加截图 */
+  .feats { display:grid; grid-template-columns:repeat(auto-fill,minmax(176px,1fr)); gap:var(--sp-4); }
+  .fcard { background:var(--panel); border:1px solid var(--line); border-radius:10px; overflow:hidden; text-decoration:none; color:var(--txt); display:block; transition:box-shadow 0.2s; }
+  .fcard:hover { border-color:var(--acc); box-shadow:0 4px 12px rgba(47,111,237,0.12); }
+  .fcard .shot { height:120px; background:#f0f4ff; overflow:hidden; }
+  .fcard .shot img { width:100%; height:100%; object-fit:cover; object-position:top; display:block; }
+  .fcard .body { padding:var(--sp-4); }
+  .fcard h3 { margin:0 0 var(--sp-2); font-size:var(--fs-md); }
+  .fcard p { margin:0; font-size:var(--fs-xs); color:var(--dim2); line-height:1.6; }
+
+  /* 模型卡（首页专用块卡，与共享 .mcard 行卡区分） */
+  .models { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:var(--sp-4); }
+  .home-mcard { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:var(--sp-4); }
+  .home-mcard h3 { margin:0 0 var(--sp-1); font-size:var(--fs-md); }
+  .home-mcard .co { font-size:var(--fs-xs); color:var(--dim); margin-bottom:var(--sp-2); }
+  .home-mcard .spec { font-size:var(--fs-xs); color:var(--dim2); line-height:1.8; }
+
+  /* 数据墙 */
+  .wall { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:var(--sp-3); }
+  .dcard { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:var(--sp-3) var(--sp-4); text-decoration:none; color:var(--txt); display:block; }
+  .dcard:hover { border-color:var(--acc); }
+  .dcard h3 { margin:0 0 var(--sp-1); font-size:var(--fs-sm); }
+  .dcard .tags { font-size:var(--fs-xs); color:var(--acc); margin-bottom:var(--sp-1); }
+  .dcard p { margin:0; font-size:var(--fs-xs); color:var(--dim2); line-height:1.6; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+
+  /* 快速开始 */
+  .quick { background:#1e232b; border-radius:12px; padding:var(--sp-5) var(--sp-6); color:#e8e8e8; display:flex; align-items:center; gap:var(--sp-6); flex-wrap:wrap; }
+  .quick-cmd { margin-bottom:var(--sp-2); }
+  .quick code { background:#2a303a; padding:var(--sp-2) var(--sp-4); border-radius:8px; font-size:var(--fs-sm); color:#8fd3ff; }
+  .quick .note { font-size:var(--fs-xs); color:#aab; line-height:1.7; }
+  .quick a { color:#8fd3ff; }
+  .badge { display:inline-block; background:var(--ok); color:#fff; font-size:var(--fs-xs); border-radius:10px; padding:4px 8px; margin-left:var(--sp-2); }
+</style>
+<link rel="stylesheet" href="/static/base.css?v=20261211b3">
+</head>
+<body>
+<header>
+  <span class="logo">振动时序分析演示平台</span>
+  <nav><a href="/" class="active">首页</a><a href="/datasets">数据展示</a><a href="/models">模型</a><a href="/analysis">分析</a><a href="/live-imu">实时 IMU</a></nav>
+</header>
+<main>
+  <!-- Hero 上下结构 -->
+  <div class="hero">
+    <h1>振动时序分析与故障诊断演示平台</h1>
+    <div class="sub">浏览器里直接跑真实模型 · 4 个时序基础模型对比 · 12 个数据集点开即看</div>
+    <div>
+      <a class="cta p" href="/analysis?tab=predict">进入分析</a>
+      <a class="cta s" href="/datasets">浏览 12 个数据集</a>
+    </div>
+    <div class="hero-chart-wrap">
+      <div class="cap">▍实时预测演示（Timestral-5M）：蓝色 = 80% 预测区间 · 深灰 = 真实波形 · 虚线 = 预测中值</div>
+      <div id="hero-chart"></div>
+    </div>
+  </div>
+
+  <!-- 数字条统一格式 -->
+  <div class="nums">
+    <div class="num"><div class="v" id="n-ds">—</div><div class="k">振动数据集<small>开箱即用</small></div></div>
+    <div class="num"><div class="v">4</div><div class="k">时序基础模型<small>即选即跑</small></div></div>
+    <div class="num"><div class="v">88~98%</div><div class="k">分类准确率<small>三个公开数据集实测</small></div></div>
+    <div class="num"><div class="v">≥85%</div><div class="k">回测命中率<small>12 个精选案例</small></div></div>
+    <div class="num"><div class="v">&lt;1 秒</div><div class="k">相似波形检索<small>全库扫描</small></div></div>
+  </div>
+
+  <!-- 功能卡加截图 -->
+  <h2>功能</h2>
+  <div class="feats">
+    <a class="fcard" href="/analysis?tab=predict">
+      <div class="shot"><img src="/static/shots/playground.png" alt="预测界面" loading="lazy"></div>
+      <div class="body"><h3>预测</h3><p>多模型对比，拖动虚线做回测，隐藏段自动评分</p></div>
+    </a>
+    <a class="fcard" href="/datasets">
+      <div class="shot"><img src="/static/shots/datasets.png" alt="数据集列表界面" loading="lazy"></div>
+      <div class="body"><h3>数据集演示</h3><p>12 个振动数据集，每个自动展示精选演示案例</p></div>
+    </a>
+    <a class="fcard" href="/models">
+      <div class="shot"><img src="/static/shots/models.png" alt="模型库界面" loading="lazy"></div>
+      <div class="body"><h3>模型库</h3><p>Chronos-Bolt 与 Timestral 两大系列 4 个模型</p></div>
+    </a>
+    <a class="fcard" href="/datasets">
+      <div class="shot"><img src="/static/shots/similar.png" alt="相似波形检索对比界面" loading="lazy"></div>
+      <div class="body"><h3>波形检索</h3><p>给一段波形，全库找最像的段落，上下对比</p></div>
+    </a>
+    <a class="fcard" href="/analysis?tab=classify">
+      <div class="shot"><img src="/static/shots/classify.png" alt="分类 Lab 界面" loading="lazy"></div>
+      <div class="body"><h3>分类 Lab</h3><p>滑窗切段 + 随机森林，混淆矩阵 + 置信度判定</p></div>
+    </a>
+  </div>
+
+  <h2>模型</h2>
+  <div class="models" id="models"></div>
+
+  <h2>数据集</h2>
+  <div class="wall" id="wall"></div>
+
+  <h2>快速开始</h2>
+  <div class="quick">
+    <div>
+      <div class="quick-cmd"><code>pip install -r requirements.txt &amp;&amp; python app.py</code></div>
+      <div class="note">默认 0.0.0.0:8900，浏览器打开即可。<br>演示服务已在内网运行 <a href="http://192.168.12.239:8900/">192.168.12.239:8900</a><span class="badge">运行中</span></div>
+    </div>
+  </div>
+
+  <footer class="site-foot">
+    <b>模型</b>：Chronos-Bolt（Amazon，Apache-2.0）· Timestral（Mistral AI）<br>
+    <b>数据</b>：自有路试数据（潘博采集）· CWRU / XJTU-SY / IMS / Paderborn / PRONOSTIA / MFPT / SEU / PHM2009 / PHM-Vibench / JNU / KAIST（各数据集出处与许可见 <a href="/datasets">数据展示页</a>）<br>
+    <b>文档</b>：项目 README（含架构图与新增数据集指南）· 演示视频脚本见 README<br>
+    <a href="/">首页</a> · <a href="/datasets">数据展示</a> · <a href="/models">模型</a> · <a href="/analysis">分析</a>
+  </footer>
+</main>
+<script src="/static/echarts.min.js?v=20261211"></script>
+<script>
+// 数据墙
+fetch('/api/datasets').then(r=>r.json()).then(list=>{
+  document.getElementById('n-ds').textContent = list.length;
+  document.getElementById('wall').innerHTML = list.map(d=>`
+    <a class="dcard" href="/datasets#${d.key}">
+      <h3>${d.name_cn}</h3>
+      <div class="tags">${(d.tags||[]).join(' · ')}</div>
+      <p>${(d.desc||'').slice(0,80)}</p>
+    </a>`).join('');
+}).catch(e=>{ document.getElementById('wall').innerHTML = '<div class="fetch-error">数据集列表加载失败，请检查服务后重试 <button onclick="location.reload()">重试</button></div>'; });
+// 模型卡
+fetch('/api/models').then(r=>r.json()).then(list=>{
+  document.getElementById('models').innerHTML = list.map(m=>`
+    <div class="home-mcard">
+      <h3>${m.name}</h3>
+      <div class="co">${m.company}</div>
+      <div class="spec">参数 ${m.params} · 权重 ${m.size}<br>最多预测 ${m.max_horizon} 步 · 读取历史 ${m.context} 点<br>${m.license||''}</div>
+    </div>`).join('');
+}).catch(e=>{ document.getElementById('models').innerHTML = '<div class="fetch-error">模型列表加载失败，请检查服务后重试 <button onclick="location.reload()">重试</button></div>'; });
+// Hero 回测演示图（用 CWRU 策展案例：外圈故障 0.014_3，预测贴曲线走、预测带明显）
+// 琥珀色虚线 = 预测起点，拖动它可重新跑预测
+(async ()=>{
+  try {
+    const c = await (await fetch('/api/case/CWRU/0.014_3')).json();
+    const y = c.y;
+    const N = y.length;
+    const L = 96, H = 64;
+    let origin = 580;
+
+    const ch = echarts.init(document.getElementById('hero-chart'));
+    if (window.ResizeObserver) new ResizeObserver(() => ch.resize()).observe(document.getElementById('hero-chart'));
+
+    // 初始渲染
+    const lo = origin + 1 - L, hi = origin + H;
+    const act = y.slice(lo, hi + 1).map((v,i)=>[lo + i, v]);
+    const ctx = y.slice(0, origin + 1);
+    const f = await (await fetch('/api/forecast_json', {method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({series: ctx, horizon: H, context: Math.min(512, ctx.length), model: 'timestral-5m'})})).json();
+    if (!f.median) throw new Error('no forecast');
+    const bandData = f.median.map((v,i)=>[origin + 1 + i, f.q10[i], f.q90[i]]);
+    const p50 = f.median.map((v,i)=>[origin + 1 + i, v]);
+
+    ch.setOption({
+      animation: true, animationDuration: 900,
+      legend: {show: true, data: ['实际', '预测中值', '80% 预测区间'], top: 6, right: 16, textStyle: {fontSize: 12, color: '#666'}},
+      grid: {left: 44, right: 16, top: 36, bottom: 36},
+      xAxis: {type: 'value', min: lo, max: hi, name: '采样点', nameLocation: 'end', nameGap: 10, nameTextStyle: {fontSize: 12, color: '#666'}, axisLabel: {fontSize: 12, color: '#666'}, splitLine: {show: false}},
+      yAxis: {type: 'value', scale: true, name: '幅值', nameLocation: 'end', nameGap: 46, nameTextStyle: {fontSize: 12, color: '#666'}, axisLabel: {fontSize: 12, color: '#666'}, splitLine: {lineStyle: {color: '#ececec'}}},
+      series: [
+        {
+          name: '80% 预测区间',
+          type: 'custom',
+          coordinateSystem: 'cartesian2d',
+          data: bandData,
+          renderItem: (params, api) => {
+            const x = api.value(0), yLo = api.value(1), yHi = api.value(2);
+            const pLo = api.coord([x, yLo]);
+            const pHi = api.coord([x, yHi]);
+            const w = Math.max(1.5, api.size([1, 0])[0] - 0.5);
+            const h = Math.max(0.6, pLo[1] - pHi[1]);
+            return { type: 'rect', shape: { x: pLo[0], y: pHi[1], width: w, height: h }, style: { fill: 'rgba(47,111,237,0.5)' } };
+          },
+          z: 1
+        },
+        {name: '实际', type: 'line', data: act, showSymbol: false, lineStyle: {color: '#333333', width: 1.2}, z: 2},
+        {name: '预测中值', type: 'line', data: p50, showSymbol: false, lineStyle: {color: '#2f6fed', width: 2, type: 'dashed'}, z: 3},
+        {
+          name: '预测起点',
+          type: 'line',
+          data: [[origin, y[origin]]],
+          showSymbol: false,
+          lineStyle: {color: '#d98a2e', width: 1.5, type: 'dashed'},
+          markLine: {
+            silent: true,
+            symbol: 'none',
+            label: {show: true, formatter: '预测起点', position: 'insideStartTop', color: '#b07a20', fontSize: 11},
+            data: [{xAxis: origin, lineStyle: {color: '#d98a2e', width: 1.5, type: 'dashed'}}]
+          },
+          z: 4
+        },
+      ]
+    });
+
+    // 拖动交互
+    let dragging = false;
+    let dragTimer = null;
+    ch.getZr().on('mousedown', (e)=>{
+      const p = ch.convertFromPixel({seriesIndex: 1}, [e.offsetX, e.offsetY]);
+      if (p && Math.abs(p[0] - origin) < 15) {
+        dragging = true;
+        ch.getZr().setCursorStyle('ew-resize');
+      }
+    });
+    ch.getZr().on('mousemove', async (e)=>{
+      if (!dragging) return;
+      const p = ch.convertFromPixel({seriesIndex: 1}, [e.offsetX, e.offsetY]);
+      if (p && p[0] >= L && p[0] < N - H){
+        clearTimeout(dragTimer);
+        dragTimer = setTimeout(async ()=>{
+          const newOrigin = Math.max(L, Math.min(N - H - 1, Math.round(p[0])));
+          const newLo = newOrigin + 1 - L, newHi = newOrigin + H;
+          const newAct = y.slice(newLo, newHi + 1).map((v,i)=>[newLo + i, v]);
+          const newCtx = y.slice(0, newOrigin + 1);
+          const newF = await (await fetch('/api/forecast_json', {method:'POST', headers:{'Content-Type':'application/json'},
+            body: JSON.stringify({series: newCtx, horizon: H, context: Math.min(512, newCtx.length), model: 'chronos-bolt-tiny'})})).json();
+          if (!newF.median) return;
+          const newBand = newF.median.map((v,i)=>[newOrigin + 1 + i, newF.q10[i], newF.q90[i]]);
+          const newP50 = newF.median.map((v,i)=>[newOrigin + 1 + i, v]);
+          ch.setOption({
+            xAxis: {min: newLo, max: newHi},
+            series: [
+              {
+                name: '80% 预测区间',
+                type: 'custom',
+                coordinateSystem: 'cartesian2d',
+                data: newBand,
+                renderItem: (params, api) => {
+                  const x = api.value(0), yLo = api.value(1), yHi = api.value(2);
+                  const pLo = api.coord([x, yLo]);
+                  const pHi = api.coord([x, yHi]);
+                  const w = Math.max(1.5, api.size([1, 0])[0] - 0.5);
+                  const h = Math.max(0.6, pLo[1] - pHi[1]);
+                  return { type: 'rect', shape: { x: pLo[0], y: pHi[1], width: w, height: h }, style: { fill: 'rgba(47,111,237,0.5)' } };
+                },
+                z: 1
+              },
+              {name: '实际', type: 'line', data: newAct, showSymbol: false, lineStyle: {color: '#333333', width: 1.2}, z: 2},
+              {name: '预测中值', type: 'line', data: newP50, showSymbol: false, lineStyle: {color: '#2f6fed', width: 2, type: 'dashed'}, z: 3},
+              {
+                name: '预测起点',
+                type: 'line',
+                data: [[newOrigin, y[newOrigin]]],
+                showSymbol: false,
+                lineStyle: {color: '#d98a2e', width: 1.5, type: 'dashed'},
+                markLine: {
+                  silent: true,
+                  symbol: 'none',
+                  label: {show: true, formatter: '预测起点', position: 'insideStartTop', color: '#b07a20', fontSize: 11},
+                  data: [{xAxis: newOrigin, lineStyle: {color: '#d98a2e', width: 1.5, type: 'dashed'}}]
+                },
+                z: 4
+              },
+            ]
+          }, true);
+          origin = newOrigin;
+        }, 300);
+      }
+    });
+    ch.getZr().on('mouseup', ()=>{ dragging = false; ch.getZr().setCursorStyle('default'); });
+    ch.getZr().on('globalout', ()=>{ dragging = false; });
+  } catch(e){
+    console.error('Hero chart error:', e);
+    document.getElementById('hero-chart').innerHTML = '<div style="padding:60px;color:#999;font-size:12px;text-align:center">演示服务启动中，请稍后刷新重试</div>';
+  }
+})();
+</script>
+</body>
+</html>

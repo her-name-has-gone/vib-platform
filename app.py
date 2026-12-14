@@ -6,13 +6,16 @@
 - 模型加载失败时回退到朴素基线(末值重复+历史差分量级的区间), 平台仍可演示
 - 数据: CSV 上传(时间列+数值列) 或 JSON 数组; 单次最多取最近 3000 点
 """
-import os, re, io, time, json, zipfile, subprocess, glob
+import os, re, io, time, json, zipfile, subprocess, glob, threading, importlib.util, urllib.request
+from typing import Optional
 import numpy as np
 import pandas as pd
-from fastapi import FastAPI, UploadFile, File, Form
+from fastapi import FastAPI, UploadFile, File, Form, WebSocket, WebSocketDisconnect
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
+
+from imu_stream import SN_PRESETS, imu_hub
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 os.environ.setdefault('HF_ENDPOINT', 'https://hf-mirror.com')
@@ -21,6 +24,29 @@ MAX_POINTS = 3000
 MAX_CONTEXT = 512
 MAX_HORIZON = 64
 DATASETS_DIR = os.path.join(BASE, 'datasets')
+REMOTE_SERVER = os.environ.get('VIB_REMOTE_SERVER', 'http://192.168.12.73:8900').rstrip('/')
+
+
+def _remote_get_json(path: str, timeout: float = 2.5):
+    if not REMOTE_SERVER:
+        return None
+    try:
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        with opener.open(f'{REMOTE_SERVER}{path}', timeout=timeout) as resp:
+            return json.loads(resp.read().decode('utf-8'))
+    except Exception:
+        return None
+
+
+def _dir_size_gb(path: str) -> float:
+    total = 0
+    for root, _dirs, files in os.walk(path):
+        for fn in files:
+            try:
+                total += os.path.getsize(os.path.join(root, fn))
+            except OSError:
+                pass
+    return round(total / 1e9, 2)
 
 app = FastAPI(title='Vib Playground')
 app.mount('/static', StaticFiles(directory=os.path.join(BASE, 'static')), name='static')
@@ -100,6 +126,17 @@ def preload_models():
             except Exception as e:
                 print(f'preload {k} FAIL {e}', flush=True)
     threading.Thread(target=_warm, daemon=True).start()
+
+    def _warm_cls():
+        for k in CLASSIFY_KEYS:
+            try:
+                with _cls_lock:
+                    if k not in _state['cls_payload']:
+                        _train_cls(k)
+                print(f'preload cls {k} OK', flush=True)
+            except Exception as e:
+                print(f'preload cls {k} FAIL {e}', flush=True)
+    threading.Thread(target=_warm_cls, daemon=True).start()
 
 
 def forecast(values, horizon, mkey='chronos-bolt-tiny'):
@@ -253,6 +290,217 @@ def api_similar(req: SimilarReq):
     return JSONResponse(dict(query_n=len(q), topk=req.topk, hits=hits[:req.topk]))
 
 
+# ---- 分类演示 ----
+CLASSIFY_KEYS = ['JNU', 'KAIST', 'SEU']
+_state['clf'] = {}
+_state['cls_test'] = {}
+_state['cls_payload'] = {}
+_cls_lock = threading.Lock()
+
+
+def _class_of(key, label, group):
+    label, group = str(label), str(group)
+    if key == 'CWRU':
+        for p in ['正常', '内圈', '外圈', '滚动体']:
+            if label.startswith(p):
+                return p
+    if key == 'JNU':
+        return group if group in ('正常', '内圈故障', '外圈故障', '其他') else '其他'
+    if key == 'MFPT':
+        return group
+    if key == 'KAIST':
+        if label.startswith('BPFI'): return '内圈故障'
+        if label.startswith('BPFO'): return '外圈故障'
+        if label.startswith('Misalign'): return '不对中'
+        if label.startswith('Normal'): return '正常'
+        if label.startswith('Unbalance'): return '不平衡'
+    if key == 'SEU':
+        if label.startswith('normal'): return '正常'
+        if label.startswith('B007'): return '故障尺寸0.07'
+        if label.startswith('B014'): return '故障尺寸0.14'
+        if label.startswith('B021'): return '故障尺寸0.21'
+    return '其他'
+
+
+def _cls_raw_series(key, case_id):
+    """分类训练用: 直接读原始文件取更长的序列(平台案例接口只给前4000点, 高采样率下太短)"""
+    p = os.path.join(DATASETS_DIR, key)
+    if key == 'KAIST':
+        import scipy.io as _sio
+        m = _sio.loadmat(os.path.join(p, case_id))
+        return np.asarray(m['Signal'][0, 0]['y_values'][0, 0]['values'], dtype=float)[:200000, 0]
+    if key == 'SEU':
+        import scipy.io as _sio
+        m = _sio.loadmat(os.path.join(p, case_id))
+        arr = next((m[k] for k in m if isinstance(m[k], np.ndarray) and m[k].size > 1000), None)
+        if arr is None:
+            return np.array([])
+        return np.asarray(arr, dtype=float).reshape(-1)[:200000]
+    if key == 'JNU':
+        fpath = next((x for x in glob.glob(os.path.join(p, '**', case_id), recursive=True) if '.cache' not in x), None)
+        if fpath is None:
+            return np.array([])
+        df = pd.read_csv(fpath, nrows=200000)
+        cols = [c for c in df.columns if pd.api.types.is_numeric_dtype(df[c])]
+        return df[cols[0]].dropna().values if cols else np.array([])
+    return np.array([])
+
+
+_CLS_SR = {'JNU': 50000, 'KAIST': 25600, 'SEU': 5120}
+
+
+def _decimate(y, sr_hz, target=2000):
+    """高采样率原始波形降采样到约 2kHz, 让 512 点窗口覆盖足够多的故障周期"""
+    y = np.asarray(y, dtype=float)
+    if sr_hz and sr_hz > target * 1.5:
+        k = max(1, int(round(sr_hz / target)))
+        n = len(y) // k * k
+        if n >= 64:
+            y = y[:n].reshape(-1, k).mean(axis=1)
+    return y
+
+
+def _win_feats(w):
+    w = np.asarray(w, dtype=float)
+    w = w - w.mean()
+    sd = float(w.std())
+    feats = [sd, float(np.sqrt((w ** 2).mean())), float(np.abs(w).max()),
+             float(w.max() - w.min()),
+             float(((w / sd) ** 3).mean()) if sd > 0 else 0.0,
+             float(((w / sd) ** 4).mean()) if sd > 0 else 0.0]
+    f = np.abs(np.fft.rfft(w))
+    f = f / (float(f.sum()) or 1.0)
+    freqs = np.fft.rfftfreq(len(w))
+    n = len(f)
+    feats.append(float((freqs * f).sum()))
+    feats.append(float(freqs[int(np.argmax(f))]))
+    feats.append(float(f[:max(1, n // 8)].sum()))
+    feats.append(float(f[n // 8:n // 2].sum()))
+    feats.append(float(f[n // 2:].sum()))
+    return feats
+
+
+class ClsTrainReq(BaseModel):
+    key: str
+
+
+def _train_cls(key):
+    """训练分类器, 缓存结果, 返回响应 payload; 出错抛异常由调用方处理"""
+    win, step = 512, 256
+    X, y, samples = [], [], []
+    cases = json.loads(api_dataset_cases(key).body).get('cases', [])
+    per_case = {}
+    for ci, c in enumerate(cases):
+        lab = _class_of(key, c['label'], c['group'])
+        s = _decimate(_cls_raw_series(key, c['id']), _CLS_SR.get(key, 0))
+        for i in range(0, max(1, len(s) - win + 1), step):
+            w = s[i:i + win]
+            if len(w) < win:
+                break
+            X.append(_win_feats(w))
+            y.append(lab)
+            samples.append(dict(label=lab, case=c['id'], window=w.tolist()))
+            per_case.setdefault(ci, []).append(len(X) - 1)
+    if len(set(y)) < 2 or len(X) < 40:
+        raise ValueError(f'样本不足(共{len(X)}个, 类别{len(set(y))}个)')
+    from sklearn.ensemble import RandomForestClassifier
+    from sklearn.metrics import confusion_matrix
+    X = np.asarray(X)
+    y = np.asarray(y)
+    # 时间连续切分(案例内): 每个案例前75%窗口训练、后25%测试(边界不重叠),
+    # 避免相邻重叠窗口同时进训练/测试导致分数虚高; 每个类别都会出现在训练和测试中
+    tr, te = [], []
+    for ws in per_case.values():
+        cut = max(1, min(len(ws) - 1, int(len(ws) * 0.75)))
+        tr += ws[:cut]
+        te += ws[cut:]
+    tr = np.asarray(tr)
+    te = np.asarray(te)
+    clf = RandomForestClassifier(n_estimators=200, n_jobs=-1, random_state=42)
+    clf.fit(X[tr], y[tr])
+    pred = clf.predict(X[te])
+    acc = float((pred == y[te]).mean())
+    classes = sorted(set(y.tolist()))
+    cm = confusion_matrix(y[te], pred, labels=classes).tolist()
+    per = {}
+    for i, cl in enumerate(classes):
+        m = (y[te] == cl)
+        per[cl] = dict(n=int(m.sum()), acc=round(float((pred[m] == cl).sum() / max(1, m.sum())), 3))
+    gallery = {}
+    for cl in classes:
+        pool = [s['window'] for s in samples if s['label'] == cl]
+        gallery[cl] = pool[:2]
+    test_pool = [dict(label=str(y[i]), window=samples[i]['window']) for i in te[:400]]
+    _state['clf'][key] = dict(clf=clf, classes=classes)
+    _state['cls_test'][key] = test_pool
+    payload = dict(ok=True, key=key, accuracy=round(acc, 3), classes=classes,
+                   confusion=cm, per_class=per, gallery=gallery,
+                   n_train=int(len(tr)), n_test=int(len(te)), test_pool=int(len(test_pool)))
+    _state['cls_payload'][key] = payload
+    return payload
+
+
+@app.post('/api/classify/train')
+def api_cls_train(req: ClsTrainReq):
+    key = req.key
+    if key not in CLASSIFY_KEYS:
+        return JSONResponse(dict(error='该数据集暂不支持分类演示'))
+    payload = _state['cls_payload'].get(key)
+    if payload:
+        return JSONResponse(payload)  # 预训练缓存命中, 秒回
+    with _cls_lock:
+        payload = _state['cls_payload'].get(key)
+        if payload:
+            return JSONResponse(payload)
+        try:
+            return JSONResponse(_train_cls(key))
+        except Exception as e:
+            return JSONResponse(dict(error=f'{type(e).__name__}: {e}'))
+
+
+class ClsPredictReq(BaseModel):
+    key: str
+    series: list[float]
+    sr: float = 0
+
+
+@app.post('/api/classify/predict')
+def api_cls_predict(req: ClsPredictReq):
+    st = _state['clf'].get(req.key)
+    if not st:
+        return JSONResponse(dict(error='请先训练该数据集的分类器'))
+    clf, classes = st['clf'], st['classes']
+    s = np.asarray(req.series, dtype=float)[-4000:]
+    if req.sr and req.sr > 3000:
+        s = _decimate(s, req.sr)  # 与训练口径一致: 降到约2kHz
+    win = 256
+    probs = np.zeros(len(classes))
+    n = 0
+    if len(s) >= win:
+        stride = max(16, (len(s) - win) // 24 + 1)
+        for i in range(0, len(s) - win + 1, stride):
+            probs += clf.predict_proba([_win_feats(s[i:i + win])])[0]
+            n += 1
+    else:
+        w = np.pad(s, (0, win - len(s)), mode='edge')[:win]
+        probs += clf.predict_proba([_win_feats(w)])[0]
+        n = 1
+    probs /= max(1, n)
+    order = np.argsort(-probs)
+    bars = [dict(cls=classes[i], p=round(float(probs[i]), 3)) for i in order[:3]]
+    return JSONResponse(dict(predicted=classes[order[0]], confidence=round(float(probs[order[0]]), 3),
+                             bars=bars, windows=n, query_n=len(s)))
+
+
+@app.get('/api/classify/sample/{key}')
+def api_cls_sample(key: str):
+    pool = _state['cls_test'].get(key) or []
+    if not pool:
+        return JSONResponse(dict(error='请先训练该数据集的分类器'))
+    s = pool[int(np.random.randint(len(pool)))]
+    return JSONResponse(dict(label=s['label'], series=s['window'], pool_n=len(pool)))
+
+
 @app.get('/api/models')
 def api_models():
     out = []
@@ -322,7 +570,7 @@ def _dual_csvs(key, zip_name):
     ext = os.path.join(d, zip_name.replace('.zip', ''))
     if os.path.isdir(ext):
         files = sorted(glob.glob(os.path.join(ext, '**', '*.csv'), recursive=True))
-        return 'dir', [os.path.relpath(f, ext) for f in files], ext
+        return 'dir', [os.path.relpath(f, ext).replace('\\', '/') for f in files], ext
     z = os.path.join(d, zip_name)
     if os.path.exists(z):
         zf = zipfile.ZipFile(z)
@@ -386,7 +634,10 @@ def parse_tim(path):
 def api_dataset_cases(key: str):
     p = os.path.join(DATASETS_DIR, key)
     if not os.path.isdir(p):
-        return JSONResponse(dict(error='数据集未下载'))
+        remote = _remote_get_json(f'/api/dataset/{key}/cases')
+        if remote is not None:
+            return JSONResponse(remote)
+        return JSONResponse(dict(error=f'数据集未下载（本地无缓存，远程 {REMOTE_SERVER} 暂不可达）'))
     try:
         if key == 'XJTU-SY':
             _mode, _names, _c = _dual_csvs(key, 'XJTU-SY_Bearing_Datasets.zip')
@@ -514,6 +765,11 @@ def api_case(key: str, case_id: str):
 
 def _api_case_impl(key: str, case_id: str):
     p = os.path.join(DATASETS_DIR, key)
+    if not os.path.isdir(p):
+        remote = _remote_get_json(f'/api/case/{key}/{case_id}')
+        if remote is not None:
+            return JSONResponse(remote)
+        return JSONResponse(dict(error=f'数据集未下载（远程 {REMOTE_SERVER} 暂不可达）'))
     try:
         if key == 'XJTU-SY':
             cid = case_id.replace('__', '/')
@@ -623,13 +879,12 @@ def api_datasets():
         p = os.path.join(DATASETS_DIR, key) if key else ''
         if key and os.path.isdir(p):
             try:
-                out = subprocess.run(['du', '-sb', p], capture_output=True, text=True, timeout=60)
-                gb = round(int(out.stdout.split()[0]) / 1e9, 1)
+                gb = _dir_size_gb(p)
             except Exception:
                 gb = 0.0
             d['local'] = {'downloaded': True, 'size_gb': gb}
         else:
-            d['local'] = {'downloaded': False, 'size_gb': 0}
+            d['local'] = {'downloaded': False, 'size_gb': 0, 'remote_server': REMOTE_SERVER}
     return JSONResponse(data)
 
 
@@ -699,6 +954,12 @@ def api_preview(key: str):
 
 @app.get('/', response_class=HTMLResponse)
 def index():
+    with open(os.path.join(BASE, 'static', 'home.html'), encoding='utf-8') as f:
+        return HTMLResponse(f.read())
+
+
+@app.get('/playground', response_class=HTMLResponse)
+def playground_page():
     with open(os.path.join(BASE, 'static', 'index.html'), encoding='utf-8') as f:
         return HTMLResponse(f.read())
 
@@ -715,7 +976,142 @@ def datasets_page():
         return HTMLResponse(f.read())
 
 
-preload_models()
+@app.get('/classify', response_class=HTMLResponse)
+def classify_page():
+    with open(os.path.join(BASE, 'static', 'classify.html'), encoding='utf-8') as f:
+        return HTMLResponse(f.read())
+
+
+@app.get('/analysis', response_class=HTMLResponse)
+def analysis_page():
+    with open(os.path.join(BASE, 'static', 'analysis.html'), encoding='utf-8') as f:
+        return HTMLResponse(f.read())
+
+
+@app.get('/live-imu', response_class=HTMLResponse)
+def live_imu_page():
+    with open(os.path.join(BASE, 'static', 'live_imu.html'), encoding='utf-8') as f:
+        return HTMLResponse(f.read())
+
+
+@app.on_event('startup')
+async def _on_startup():
+    await imu_hub.start()
+
+
+@app.on_event('shutdown')
+async def _on_shutdown():
+    await imu_hub.stop()
+
+
+@app.websocket('/ws/imu')
+async def ws_imu(ws: WebSocket):
+    await ws.accept()
+    imu_hub.clients.add(ws)
+    try:
+        await ws.send_text(json.dumps({'type': 'status', **imu_hub.status_dict()}, ensure_ascii=False))
+        while True:
+            await ws.receive_text()
+    except WebSocketDisconnect:
+        pass
+    except Exception:
+        pass
+    finally:
+        imu_hub.clients.discard(ws)
+
+
+@app.get('/api/imu/status')
+def api_imu_status():
+    return JSONResponse(imu_hub.status_dict())
+
+
+class ImuSourceReq(BaseModel):
+    mode: str = 'replay'
+    ws_url: str = ''
+    replay_speed: float = 1.0
+    paused: bool = False
+
+
+@app.post('/api/imu/source')
+def api_imu_source(req: ImuSourceReq):
+    if req.mode in ('replay', 'udp', 'ws_bridge'):
+        imu_hub.mode = req.mode
+    if req.ws_url is not None:
+        imu_hub.ws_bridge_url = req.ws_url.strip()
+    imu_hub.replay_speed = max(0.25, min(float(req.replay_speed), 4.0))
+    imu_hub.paused = bool(req.paused)
+    return JSONResponse({'ok': True, **imu_hub.status_dict()})
+
+
+class ImuConfigReq(BaseModel):
+    device_id: Optional[str] = None
+    full_scale_g: Optional[float] = None
+    sn_preset: Optional[str] = None
+    custom_m: Optional[float] = None
+    custom_C: Optional[float] = None
+
+
+@app.post('/api/imu/config')
+def api_imu_config(req: ImuConfigReq):
+    if req.device_id and req.device_id in imu_hub.devices:
+        imu_hub.selected_device = req.device_id
+        imu_hub.devices[req.device_id]['wave_pending'].clear()
+    if req.full_scale_g is not None and req.full_scale_g > 0:
+        imu_hub.full_scale_g = float(req.full_scale_g)
+    if req.sn_preset and req.sn_preset in SN_PRESETS:
+        imu_hub.sn_preset = req.sn_preset
+        imu_hub.sn_m = SN_PRESETS[req.sn_preset]['m']
+        imu_hub.sn_C = SN_PRESETS[req.sn_preset]['C']
+    if req.custom_m is not None and req.custom_m > 0:
+        imu_hub.sn_preset = 'custom'
+        imu_hub.sn_m = float(req.custom_m)
+    if req.custom_C is not None and req.custom_C > 0:
+        imu_hub.sn_preset = 'custom'
+        imu_hub.sn_C = float(req.custom_C)
+    analysis = imu_hub.analyze_device(imu_hub.selected_device)
+    return JSONResponse({'ok': True, 'analysis': analysis, **imu_hub.status_dict()})
+
+
+class ImuDeviceReq(BaseModel):
+    device_id: str = ''
+
+
+@app.post('/api/imu/calibrate')
+def api_imu_calibrate(req: ImuDeviceReq):
+    return JSONResponse(imu_hub.calibrate(req.device_id))
+
+
+@app.post('/api/imu/reset_damage')
+def api_imu_reset_damage(req: ImuDeviceReq):
+    return JSONResponse(imu_hub.reset_damage(req.device_id))
+
+
+@app.get('/api/imu/fingerprints')
+def api_imu_fingerprints():
+    fp = imu_hub.fingerprints
+    bearings = [
+        {
+            'id': b['id'],
+            'dataset': b['dataset'],
+            'bearing': b['bearing'],
+            'condition': b['condition'],
+            'fault_mode': b['fault_mode'],
+            'total_life_hours': b['total_life_hours'],
+            'n_stages': len(b.get('stages', [])),
+        }
+        for b in fp.get('bearings', [])
+    ]
+    return JSONResponse({
+        'source': fp.get('source', 'empty'),
+        'sample_hz': fp.get('sample_hz', 1000),
+        'wavelet': fp.get('wavelet', 'db4_level4'),
+        'wavelet_bands_hz': fp.get('wavelet_bands_hz', []),
+        'bearings': bearings,
+    })
+
+
+if os.environ.get('VIB_PRELOAD') == '1' or importlib.util.find_spec('chronos') is not None:
+    preload_models()
 
 
 if __name__ == '__main__':

@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>分析</title>
+<script src="/static/echarts.min.js?v=20261211"></script>
+<style>
+  /* 分析页特有（公共样式见 base.css） */
+  body { display:flex; flex-direction:column; min-height:100vh; }
+  .tabs { display:flex; gap:0; border-bottom:2px solid var(--line); background:var(--panel); }
+  .tab { padding:var(--sp-3) var(--sp-5); cursor:pointer; font-size:var(--fs-sm); color:var(--dim); border-bottom:2px solid transparent; margin-bottom:-2px; transition:all 0.2s; }
+  .tab:hover { color:var(--head); }
+  .tab.active { color:var(--acc); border-bottom-color:var(--acc); font-weight:600; }
+  .tab-panel { display:none; }
+  .tab-panel.active { display:block; }
+  .wrap { display:flex; flex:1; min-height:0; }
+  aside { width:320px; padding:var(--sp-4); border-right:1px solid var(--line); overflow-y:auto; }
+  main { flex:1; min-width:0; padding:var(--sp-4) var(--sp-6); overflow-y:auto; }
+  .box { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:var(--sp-4); margin-bottom:var(--sp-4); }
+  .box h3 { margin:0 0 var(--sp-2); font-size:var(--fs-sm); color:var(--dim); font-weight:normal; }
+  label { display:block; font-size:var(--fs-sm); color:var(--dim); margin:var(--sp-2) 0 var(--sp-1); }
+  select { width:100%; }
+  .upload-zone { border:1px dashed var(--line); border-radius:8px; padding:var(--sp-3); text-align:center; color:var(--dim); font-size:var(--fs-xs); cursor:pointer; }
+  .upload-zone small { font-size:var(--fs-xs); }
+  .upload-zone:hover { border-color:var(--acc); color:var(--acc); }
+  #fileinfo { font-size:var(--fs-xs); color:var(--acc); margin-top:var(--sp-2); min-height:var(--sp-4); }
+  #chart { height:320px; }
+  .colsel { width:100%; }
+  .bar { display:flex; align-items:center; gap:var(--sp-2); margin-bottom:var(--sp-2); flex-wrap:wrap; }
+  .qbar { margin-top:var(--sp-5); background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:var(--sp-4) var(--sp-5); box-shadow:0 2px 8px rgba(0,0,0,0.06); }
+  .q-sr { font-size:var(--fs-xs); color:var(--dim); }
+  .q-sr summary { cursor:pointer; }
+  .q-sr select { font-size:var(--fs-xs); margin-top:var(--sp-1); }
+  .sub { margin:var(--sp-2) 0 var(--sp-2); }
+  .cards { display:flex; gap:var(--sp-4); margin-bottom:var(--sp-4); flex-wrap:wrap; }
+  .card { padding:var(--sp-4) var(--sp-6); min-height:110px; display:flex; flex-direction:column; justify-content:center; }
+  .acc { font-size:42px; font-weight:700; color:var(--acc); line-height:1.1; }
+  .cap { font-size:var(--fs-xs); color:var(--dim); margin-top:var(--sp-1); }
+  .info { font-size:var(--fs-sm); line-height:1.9; }
+  .panels { display:flex; gap:var(--sp-4); flex-wrap:wrap; }
+  .panel { padding:var(--sp-4); min-width:340px; }
+  .gal-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:var(--sp-2); }
+  .gal-item { border:1px solid var(--line); border-radius:8px; padding:var(--sp-2); }
+  .gal-item .t { font-size:var(--fs-xs); margin-bottom:var(--sp-1); color:var(--txt); }
+  .gal-item .t b { color:var(--acc); }
+  .gch { height:160px; }
+  .pred { font-size:var(--fs-xl); font-weight:700; color:var(--acc); }
+  .pred .conf { font-size:var(--fs-sm); color:var(--dim); font-weight:400; margin-left:var(--sp-2); }
+  .bar-item { display:flex; align-items:center; margin:var(--sp-2) 0; font-size:var(--fs-sm); }
+  .bar-item .nm { width:90px; color:var(--txt); }
+  .bar-item .track { flex:1; height:18px; background:var(--track); border-radius:4px; overflow:hidden; margin:0 var(--sp-2); }
+  .bar-item .fill { height:100%; background:var(--acc); border-radius:4px; }
+  .bar-item .pv { width:60px; text-align:right; color:var(--dim); }
+  .ok { color:var(--ok); font-weight:700; }
+  .bad { color:var(--bad); font-weight:700; }
+  .per-class-table { width:100%; border-collapse:collapse; margin-top:var(--sp-2); }
+  .per-class-table td { padding:var(--sp-1) 0; font-size:var(--fs-xs); vertical-align:middle; height:20px; }
+  .per-class-table .nm { width:80px; color:var(--txt); font-weight:600; }
+  .per-class-table .track { width:200px; height:16px; background:#d0d0d0; border-radius:4px; overflow:hidden; }
+  .per-class-table .fill { height:100%; background:var(--acc); border-radius:4px; }
+  .per-class-table .pv { width:50px; text-align:right; color:var(--dim); font-weight:600; }
+</style>
+<link rel="stylesheet" href="/static/base.css?v=20261211b3">
+</head>
+<body>
+<header>
+  <h1>分析</h1>
+  <nav><a href="/">首页</a><a href="/datasets">数据展示</a><a href="/models">模型</a><a href="/analysis" class="active">分析</a><a href="/live-imu">实时 IMU</a></nav>
+</header>
+
+<div class="tabs">
+  <div class="tab active" data-tab="predict">预测</div>
+  <div class="tab" data-tab="classify">分类</div>
+</div>
+
+<!-- 预测面板 -->
+<div class="tab-panel active" id="panel-predict">
+  <div class="wrap">
+    <aside>
+      <div class="box">
+        <h3>数据源</h3>
+        <label>示例数据
+          <select id="sample">
+            <option value="power">日电力需求（1年）</option>
+            <option value="load">小时电力负荷（3周）</option>
+            <option value="sales">日销售件数（6个月）</option>
+            <option value="traffic">服务流量（2周，小时）</option>
+            <option value="solar">太阳能出力（3周，小时）</option>
+          </select>
+        </label>
+        <div class="upload-zone" id="upzone">点击、或拖拽文件到页面任意位置上传 CSV<br><small>拖一个 CSV 进来，自动识别时间列和数值列</small></div>
+        <input type="file" id="file" accept=".csv" style="display:none">
+        <div id="fileinfo"></div>
+        <label id="colwrap" style="display:none">要预测的列
+          <select id="colsel" class="colsel"></select>
+        </label>
+      </div>
+      <div class="box">
+        <h3>模型（点击选择，可多选对比）</h3>
+        <div id="model-panel"></div>
+        <div class="hint">首次选用某模型会自动加载（约 20 秒），之后秒开。</div>
+      </div>
+    </aside>
+    <main>
+      <div class="controls">
+        <div class="ctl"><label>预测长度 <span class="val" id="horizon-val">64</span></label>
+          <input type="range" id="horizon" min="1" max="64" value="64"></div>
+        <div class="ctl"><label>模型读取历史 <span class="val" id="context-val">512</span></label>
+          <input type="range" id="context" min="8" max="512" step="8" value="512"></div>
+        <div class="btnrow">
+          <button class="sec" id="vw-recent" title="默认视图：历史尾部 + 预测区">最近</button>
+          <button class="sec" id="vw-input" title="只看模型读取的训练窗口">模型输入</button>
+          <button class="sec" id="vw-all" title="查看全部数据">全部</button>
+          <button class="primary" id="run-now">重新运行</button>
+          <button class="sec" id="use-last">复位到最后一点</button>
+          <button class="sec" id="tgl-view">表格</button>
+          <button class="sec" id="exp-png">导出 PNG</button>
+          <button class="sec" id="exp-csv">导出 CSV</button>
+        </div>
+      </div>
+      <div class="hint">💡 拖虚线做回测 · 滚轮缩放图表 · 改任何设置自动重跑<br>预测起点：<b id="origin-ind" style="color:var(--warn)">最后一点</b> · 拖动图上琥珀色虚线进历史 = 回测（线后数据对模型隐藏并评分）</div>
+      <div class="chips" id="chips"></div>
+      <div id="chart"></div>
+      <div id="table"></div>
+      <div id="status"></div>
+    </main>
+  </div>
+</div>
+
+<!-- 分类面板 -->
+<div class="tab-panel" id="panel-classify">
+  <main>
+    <div class="sub"><b>模型只见过每个案例前 75% 的数据</b>——页面上的准确率全部来自它从没见过的后 25% 测试段。<details style="display:inline"><summary style="cursor:pointer;color:var(--acc)">方法细节</summary>每个案例切成 512 点小段（高采样率先降到约 2kHz）→ 提取统计与频域特征 → 随机森林分类；前 75% 训练、后 25% 测试（时间连续、边界不重叠）。使用平台内置的 3 个带标签数据集（CWRU、MFPT 因存储形式不同暂未纳入）。</details></div>
+    <div class="bar">
+      <span style="font-size:13px">数据集：</span>
+      <select id="ds">
+        <option value="JNU">JNU 江南大学（正常/内圈/外圈/复合）</option>
+        <option value="KAIST">KAIST 变负载（正常/内圈/外圈/不对中/不平衡）</option>
+        <option value="SEU">SEU 东南大学（正常 + 3 种故障尺寸）</option>
+      </select>
+      <button class="primary" id="train">训练分类器</button>
+      <span class="st" id="train-status"></span>
+    </div>
+
+    <div id="cls-empty" style="margin:16px 0;padding:24px;text-align:center;border:1px dashed var(--line);border-radius:10px;color:var(--dim);font-size:var(--fs-sm)">这里还没有结果——点上方「训练分类器」，或直接点「随机抽一段」（会自动先训练），30 秒内看到第一张混淆矩阵。</div>
+    <div id="result" style="display:none">
+      <div class="cards">
+        <div class="card"><div class="acc" id="acc">—</div><div class="cap">整体准确率（测试集）</div></div>
+        <div class="card" style="flex:1"><div class="info" id="ninfo"></div></div>
+      </div>
+      <div class="panels">
+        <div class="panel" style="flex:1"><h3 id="cm-title">混淆矩阵（行 = 真实，列 = 预测）</h3><div id="cm" style="height:280px"></div><div id="cm-legend" style="font-size:12px;color:#666;margin-top:4px;text-align:center"></div></div>
+      </div>
+      <div class="panel" style="margin-top:var(--sp-4)"><h3>各类别波形示例</h3><div class="gal-grid" id="gallery"></div></div>
+    </div>
+
+    <div class="bar qbar">
+      <span style="font-size:var(--fs-sm)"><b>给模型一段波形，看它怎么判</b>——随机抽的是它没见过的测试数据，判完和真实标签对答案：</span>
+      <button id="rand">随机抽一段</button>
+      <button id="up">上传 CSV 波形</button>
+      <details class="q-sr"><summary>上传采样率（默认 2kHz）</summary>
+        <select id="q-sr" title="上传波形的采样率 (高采样率会自动降到 2kHz 与训练口径一致)">
+          <option value="2000">采样率 2kHz</option>
+          <option value="5120">5.12kHz</option>
+          <option value="25600">25.6kHz</option>
+          <option value="50000">50kHz</option>
+        </select>
+      </details>
+      <input type="file" id="file-cls" accept=".csv" hidden>
+      <span class="st" id="q-status"></span>
+    </div>
+    <div id="qresult" style="display:none">
+      <div class="panels">
+        <div class="panel" style="flex:1">
+          <h3>模型判定</h3>
+          <div class="pred"><span id="pred-cls">—</span><span class="conf" id="pred-conf"></span></div>
+          <div id="bars" style="margin-top:8px"></div>
+          <div id="true-label" style="margin-top:8px;font-size:var(--fs-sm)"></div>
+        </div>
+        <div class="panel" style="flex:2"><h3>查询波形</h3><div id="qchart" style="height:230px"></div></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<footer class="site-foot">
+  <b>模型</b>：Chronos-Bolt（Amazon，Apache-2.0）· Timestral（Mistral AI）· Random Forest（scikit-learn）<br>
+  <a href="/">首页</a> · <a href="/datasets">数据展示</a> · <a href="/models">模型</a> · <a href="/analysis">分析</a>
+</footer>
+
+<script src="/static/analysis.js?v=20261211b4"></script>
+<script>
+// Tab 切换（支持 URL 参数 ?tab=predict 或 ?tab=classify）
+const urlParams = new URLSearchParams(window.location.search);
+const defaultTab = urlParams.get('tab') || 'predict';
+document.querySelectorAll('.tab').forEach(tab => {
+  if (tab.dataset.tab === defaultTab) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('panel-' + tab.dataset.tab).classList.add('active');
+  }
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('panel-' + tab.dataset.tab).classList.add('active');
+  });
+});
+
+// ========== 预测部分 ==========
+function genSample(kind) {
+  const rnd = (a,b)=>a+Math.random()*(b-a);
+  if (kind==='power') { let y=[]; for(let i=0;i<365;i++) y.push(+(1500+220*Math.sin(i/58)+180*Math.sin((i%7)/7*2*Math.PI)+rnd(-60,60)).toFixed(1)); return y; }
+  if (kind==='load') { let y=[]; for(let i=0;i<504;i++){ const h=i%24, w=Math.floor(i/24)%7; const peak=(h>=8&&h<=11)?600:(h>=17&&h<=21)?750:0; const wk=(w>=5)?-220:0; y.push(+(900-(h<7?450:0)+peak+wk+160*Math.sin(i/24*2*Math.PI)+rnd(-70,70)).toFixed(1)); } return y; }
+  if (kind==='sales') { let y=[]; for(let i=0;i<180;i++){ const w=i%7; y.push(+(260+i*0.55+((w===0||w===6)?80:0)+rnd(-22,22)).toFixed(1)); } return y; }
+  if (kind==='traffic') { let y=[]; for(let i=0;i<336;i++){ const h=i%24; let base=(h>=10&&h<=16)?950:320; base*=1+0.25*Math.sin(i/40); if(Math.random()<0.015) base*=rnd(1.6,2.6); y.push(+(base+rnd(-70,70)).toFixed(1)); } return y; }
+  let y=[]; for(let i=0;i<504;i++){ const h=i%24; const bell=Math.max(0,Math.sin((h-6)/12*Math.PI)); const weather=0.75+0.25*Math.sin(i/13); y.push(+(6.5*bell*weather+rnd(0,0.3)).toFixed(2)); } return y;
+}
+let fileName = null, parsedCols = null;
+
+const analysis = VibAnalysis({
+  chartEl: document.getElementById('chart'), tableEl: 'table',
+  metricsEl: document.getElementById('chips'), statusEl: document.getElementById('status'),
+  horizonEl: 'horizon', horizonVal: 'horizon-val',
+  contextEl: 'context', contextVal: 'context-val',
+  useLastEl: 'use-last', tableToggleEl: 'tgl-view', pngEl: 'exp-png', csvEl: 'exp-csv',
+  runEl: 'run-now', modelPanelEl: 'model-panel', originIndEl: 'origin-ind',
+  recentEl: 'vw-recent', inputEl: 'vw-input', allEl: 'vw-all',
+  seriesLabel: document.getElementById('fileinfo')
+});
+
+document.getElementById('sample').onchange = e => {
+  fileName = null; document.getElementById('fileinfo').textContent = '';
+  analysis.load(genSample(e.target.value), '示例数据');
+};
+document.getElementById('upzone').onclick = ()=>document.getElementById('file').click();
+function loadUploaded(f){
+  fileName = f.name;
+  const fd = new FormData(); fd.append('file', f);
+  fetch('/api/parse_csv', {method:'POST', body:fd}).then(r=>r.json()).then(d=>{
+    if(d.error){ document.getElementById('fileinfo').textContent = d.error; return; }
+    document.getElementById('fileinfo').textContent = '已上传：' + fileName + '（' + d.n + ' 点）';
+    parsedCols = d.columns;
+    const keys = Object.keys(parsedCols||{});
+    if (keys.length > 1){
+      const sel = document.getElementById('colsel');
+      sel.innerHTML = keys.map(k=>`<option value="${k}">${k}</option>`).join('');
+      document.getElementById('colwrap').style.display = 'block';
+      sel.onchange = e=>{ analysis.load(parsedCols[e.target.value], fileName+' · '+e.target.value); };
+    } else {
+      document.getElementById('colwrap').style.display = 'none';
+      analysis.load(d.series, fileName);
+    }
+  });
+}
+document.getElementById('file').onchange = e => { const f = e.target.files[0]; if(f) loadUploaded(f); };
+document.addEventListener('dragover', e=>e.preventDefault());
+document.addEventListener('drop', e=>{ e.preventDefault(); const f = e.dataTransfer.files[0]; if(f) loadUploaded(f); });
+(function(){
+  const saved = localStorage.getItem('vib_series');
+  if (saved) {
+    try { analysis.load(JSON.parse(saved), localStorage.getItem('vib_series_name') || '数据集案例'); return; } catch(e){}
+  }
+  analysis.load(genSample('sine'), '示例数据');
+})();
+
+// ========== 分类部分 ==========
+let curKey = 'JNU', trueLabel = null, cmChart = null, qChart = null, trained = false, training = false;
+const $ = id => document.getElementById(id);
+
+async function train(){
+  if (training) return;
+  training = true;
+  curKey = $('ds').value;
+  $('train-status').textContent = '训练中…（约 30 秒）';
+  $('train').disabled = true;
+  try {
+    const r = await fetch('/api/classify/train', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({key: curKey})});
+    const d = await r.json();
+    if (d.error){ $('train-status').textContent = d.error; $('train').disabled = false; training = false; return; }
+    trained = true;
+    $('train-status').textContent = `完成：训练 ${d.n_train} 段 · 测试 ${d.n_test} 段`;
+    $('result').style.display = 'block';
+    const em = $('cls-empty'); if (em) em.style.display = 'none';
+    $('acc').textContent = (d.accuracy*100).toFixed(1) + '%';
+    $('ninfo').innerHTML = '<div style="margin-bottom:8px;font-size:12px;color:var(--dim)">每类识别率</div>' + 
+      '<table class="per-class-table">' + 
+      d.classes.map(c=>{
+        const acc = (d.per_class[c].acc*100).toFixed(0);
+        return `<tr><td class="nm"><b style="color:var(--acc)">${c}</b></td><td class="track"><div class="fill" style="width:${acc}%" role="progressbar" aria-valuenow="${acc}" aria-valuemin="0" aria-valuemax="100" aria-label="${c}识别率 ${acc}%"></div></td><td class="pv">${acc}%</td></tr>`;
+      }).join('') + 
+      '</table>';
+    const minAcc = Math.min(...d.classes.map(cl=>d.per_class[cl].acc*100));
+    $('cm-title').textContent = '每种状态至少 ' + minAcc.toFixed(0) + '% 被正确识别';
+    drawCM(d.classes, d.confusion);
+    drawGallery(d.gallery);
+  } catch(e){ console.error(e); $('train-status').textContent = '演示数据未就绪，请刷新重试或联系管理员'; $('train').disabled = false; }
+  training = false;
+}
+function drawCM(classes, cm){
+  if (!cmChart) cmChart = echarts.init($('cm'));
+  const data = [];
+  cm.forEach((row,r)=>row.forEach((v,c)=>{
+    const diag = (r === c);
+    let color = '#f5f5f5';
+    if (v > 0) color = diag ? '#2e9e5b' : '#e05d5d';
+    data.push({value:[c, r, v], itemStyle:{color}});
+  }));
+  cmChart.setOption({
+    animation:false,
+    grid:{left:96,right:20,top:34,bottom:14},
+    xAxis:{type:'category',data:classes,position:'top',axisLabel:{fontSize:12,color:'#666'}},
+    yAxis:{type:'category',data:classes,inverse:true,axisLabel:{fontSize:12,color:'#666'}},
+    series:[{type:'heatmap',data:data,
+      label:{show:true,fontSize:12,color:'#fff',formatter:p=>p.value[2]>0?p.value[2]:''},
+      itemStyle:{borderColor:'#fff',borderWidth:2}}]
+  }, true);
+  const lg = $('cm-legend');
+  if (lg) lg.innerHTML = '<span style="color:#2e9e5b;font-weight:700">■ 判对</span> <span style="color:#e05d5d;font-weight:700">■ 认错</span> <span style="color:#666">数字 = 测试段数</span>';
+}
+function drawGallery(gallery){
+  const el = $('gallery');
+  el.innerHTML = '';
+  const cls = Object.keys(gallery);
+  el.style.gridTemplateColumns = `repeat(${cls.length}, minmax(0,1fr))`;
+  cls.forEach((cl)=>{
+    const item = document.createElement('div');
+    item.className = 'gal-item';
+    item.innerHTML = `<div class="t"><b>${cl}</b> · ${gallery[cl].length} 段示例</div>`;
+    gallery[cl].forEach(()=>{
+      const d = document.createElement('div');
+      d.className = 'gch';
+      item.appendChild(d);
+    });
+    el.appendChild(item);
+    item.querySelectorAll('.gch').forEach((d, i)=>{
+      const w = gallery[cl][i];
+      const ch = echarts.init(d);
+      ch.setOption({animation:false, grid:{left:20,right:4,top:4,bottom:10},
+        xAxis:{type:'value',show:false}, yAxis:{type:'value',scale:true,axisLabel:{fontSize:12,color:'#666'},splitLine:{show:false}},
+        series:[{type:'line',data:w.map((v,j)=>[j,v]),showSymbol:false,lineStyle:{color:'#2f6fed',width:1}}]});
+    });
+  });
+}
+async function predict(key, series, sr){
+  const ctl = new AbortController();
+  const tm = setTimeout(()=>ctl.abort(), 30000);
+  try {
+    const r = await fetch('/api/classify/predict', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({key, series, sr: sr||0}), signal: ctl.signal});
+    const d = await r.json();
+    if (d.error){ $('q-status').textContent = d.error; return; }
+    $('qresult').style.display = 'block';
+    $('pred-cls').textContent = d.predicted;
+    $('pred-conf').textContent = '置信度 ' + (d.confidence*100).toFixed(1) + '%（' + d.windows + ' 段波形投票）';
+    $('bars').innerHTML = d.bars.map(b=>`
+      <div class="bar-item"><span class="nm">${b.cls}</span>
+        <span class="track"><span class="fill" style="width:${(b.p*100).toFixed(0)}%" role="progressbar" aria-valuenow="${(b.p*100).toFixed(0)}" aria-valuemin="0" aria-valuemax="100" aria-label="${b.cls} ${(b.p*100).toFixed(1)}%"></span></span>
+        <span class="pv">${(b.p*100).toFixed(1)}%</span></div>`).join('');
+    if (trueLabel !== null){
+      const hit = trueLabel === d.predicted;
+      $('true-label').innerHTML = `真实类别：<b>${trueLabel}</b> <span class="${hit?'ok':'bad'}">${hit?'✓ 判定正确':'✗ 判定错误'}</span>`;
+    } else {
+      $('true-label').textContent = '';
+    }
+    $('q-status').textContent = '判断完成：模型判定「' + d.predicted + '」';
+  } catch(e){
+    if (e && e.name === 'AbortError') $('q-status').textContent = '判断超时（30 秒），请重试';
+    else $('q-status').textContent = '判断失败，请稍后重试（' + (e && e.message ? e.message : '网络异常') + '）';
+  } finally { clearTimeout(tm); }
+}
+function drawQ(series){
+  if (!qChart) qChart = echarts.init($('qchart'));
+  qChart.setOption({animation:false, grid:{left:38,right:10,top:10,bottom:20},
+    xAxis:{type:'value',axisLabel:{fontSize:12,color:'#666'},splitLine:{show:false}},
+    yAxis:{type:'value',scale:true,axisLabel:{fontSize:12,color:'#666'},splitLine:{lineStyle:{color:'#ececec'}}},
+    series:[{type:'line',data:series.map((v,i)=>[i,v]),showSymbol:false,lineStyle:{color:'#333',width:1.2}}]}, true);
+  qChart.resize();
+}
+window.addEventListener('resize', ()=>{
+  [cmChart, qChart].forEach(c=>c&&c.resize());
+  document.querySelectorAll('#gallery .gch').forEach(d=>{ const c=echarts.getInstanceByDom(d); c&&c.resize(); });
+});
+$('train').addEventListener('click', train);
+$('ds').addEventListener('change', ()=>{ $('qresult').style.display='none'; trained=false; train(); });
+$('rand').addEventListener('click', async ()=>{
+  if (!trained){ $('q-status').textContent = '分类器还没训练，先自动训练（约 30 秒）…'; await train(); if (!trained) return; }
+  $('q-status').textContent = '正在随机抽一段测试波形…';
+  const r = await fetch('/api/classify/sample/' + curKey);
+  const d = await r.json();
+  if (d.error){ $('q-status').textContent = d.error; return; }
+  trueLabel = d.label;
+  $('q-status').textContent = '抽到一段测试波形（' + d.series.length + ' 点），正在判断…';
+  $('qresult').style.display = 'block';
+  try { drawQ(d.series); } catch(err){ console.error(err); }
+  predict(curKey, d.series);
+});
+$('up').addEventListener('click', ()=>$('file-cls').click());
+$('file-cls').addEventListener('change', async e=>{
+  const f = e.target.files[0]; if (!f) return;
+  const fd = new FormData(); fd.append('file', f);
+  try {
+    const r = await fetch('/api/parse_csv', {method:'POST', body:fd});
+    const d = await r.json();
+    if (d.error){ $('q-status').textContent = d.error; return; }
+    if (!trained){ $('q-status').textContent = '分类器还没训练，先自动训练（约 30 秒）…'; await train(); if (!trained) return; }
+    trueLabel = null;
+    $('q-status').textContent = '上传波形 ' + d.n + ' 点，正在判断…';
+    $('qresult').style.display = 'block';
+    try { drawQ(d.series); } catch(err){ console.error(err); }
+    predict(curKey, d.series, +$('q-sr').value);
+  } catch(err){ $('q-status').textContent = '解析失败：' + err.message; }
+});
+</script>
+</body>
+</html>

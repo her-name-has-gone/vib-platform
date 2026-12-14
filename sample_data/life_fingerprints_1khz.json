@@ -1,0 +1,1660 @@
+{
+  "version": 1,
+  "source": "local_sample",
+  "sample_hz": 1000,
+  "wavelet": "db4_level4",
+  "wavelet_bands_hz": [
+    "0-31Hz",
+    "31-62Hz",
+    "62-125Hz",
+    "125-250Hz",
+    "250-500Hz"
+  ],
+  "note": "本地演示参考寿命指纹库（含 4 条典型全寿命退化轨迹）；连接 192.168.12.73 后可用 --mode server 从全量真实数据刷新。",
+  "bearings": [
+    {
+      "id": "XJTU-SY__35Hz12kN__Bearing1_1",
+      "dataset": "XJTU-SY",
+      "bearing": "Bearing1_1",
+      "condition": "35Hz12kN (2100rpm, 12.0kN)",
+      "fault_mode": "外圈失效 (Outer race)",
+      "total_life_hours": 2.05,
+      "total_revs": 258300,
+      "stages": [
+        {
+          "rms": 0.111022,
+          "peak": 0.384495,
+          "rms_ratio": 1.0,
+          "peak_ratio": 1.0,
+          "kurtosis": 3.0658,
+          "crest_factor": 3.4632,
+          "impulse_factor": 4.3672,
+          "skewness": 0.0294,
+          "wavelet_ratios": [
+            0.14901,
+            0.21395,
+            0.12702,
+            0.17695,
+            0.33308
+          ],
+          "spectral_centroid_norm": 0.49226,
+          "progress_pct": 5.0,
+          "tau": 0.05
+        },
+        {
+          "rms": 0.10761,
+          "peak": 0.332854,
+          "rms_ratio": 0.9693,
+          "peak_ratio": 0.8657,
+          "kurtosis": 2.8328,
+          "crest_factor": 3.0932,
+          "impulse_factor": 3.8587,
+          "skewness": -0.0276,
+          "wavelet_ratios": [
+            0.12415,
+            0.24632,
+            0.11955,
+            0.15655,
+            0.35342
+          ],
+          "spectral_centroid_norm": 0.49317,
+          "progress_pct": 10.0,
+          "tau": 0.1
+        },
+        {
+          "rms": 0.108309,
+          "peak": 0.375016,
+          "rms_ratio": 0.9756,
+          "peak_ratio": 0.9753,
+          "kurtosis": 2.785,
+          "crest_factor": 3.4625,
+          "impulse_factor": 4.2468,
+          "skewness": -0.0268,
+          "wavelet_ratios": [
+            0.11815,
+            0.23371,
+            0.13097,
+            0.17124,
+            0.34593
+          ],
+          "spectral_centroid_norm": 0.48785,
+          "progress_pct": 15.0,
+          "tau": 0.15
+        },
+        {
+          "rms": 0.108944,
+          "peak": 0.405519,
+          "rms_ratio": 0.9813,
+          "peak_ratio": 1.0547,
+          "kurtosis": 3.0268,
+          "crest_factor": 3.7223,
+          "impulse_factor": 4.6625,
+          "skewness": 0.0368,
+          "wavelet_ratios": [
+            0.12879,
+            0.23572,
+            0.11694,
+            0.18016,
+            0.33839
+          ],
+          "spectral_centroid_norm": 0.48808,
+          "progress_pct": 20.0,
+          "tau": 0.2
+        },
+        {
+          "rms": 0.110473,
+          "peak": 0.36126,
+          "rms_ratio": 0.9951,
+          "peak_ratio": 0.9396,
+          "kurtosis": 2.8602,
+          "crest_factor": 3.2701,
+          "impulse_factor": 4.082,
+          "skewness": -0.0343,
+          "wavelet_ratios": [
+            0.14297,
+            0.2266,
+            0.11042,
+            0.17866,
+            0.34134
+          ],
+          "spectral_centroid_norm": 0.49177,
+          "progress_pct": 25.0,
+          "tau": 0.25
+        },
+        {
+          "rms": 0.108614,
+          "peak": 0.367412,
+          "rms_ratio": 0.9783,
+          "peak_ratio": 0.9556,
+          "kurtosis": 2.8856,
+          "crest_factor": 3.3827,
+          "impulse_factor": 4.2431,
+          "skewness": -0.0112,
+          "wavelet_ratios": [
+            0.12943,
+            0.22577,
+            0.11213,
+            0.20016,
+            0.33251
+          ],
+          "spectral_centroid_norm": 0.49024,
+          "progress_pct": 30.0,
+          "tau": 0.3
+        },
+        {
+          "rms": 0.105701,
+          "peak": 0.367079,
+          "rms_ratio": 0.9521,
+          "peak_ratio": 0.9547,
+          "kurtosis": 2.724,
+          "crest_factor": 3.4728,
+          "impulse_factor": 4.2873,
+          "skewness": -0.0175,
+          "wavelet_ratios": [
+            0.12719,
+            0.21044,
+            0.12736,
+            0.18377,
+            0.35123
+          ],
+          "spectral_centroid_norm": 0.49006,
+          "progress_pct": 35.0,
+          "tau": 0.35
+        },
+        {
+          "rms": 0.111376,
+          "peak": 0.423708,
+          "rms_ratio": 1.0032,
+          "peak_ratio": 1.102,
+          "kurtosis": 2.8692,
+          "crest_factor": 3.8043,
+          "impulse_factor": 4.6993,
+          "skewness": -0.0737,
+          "wavelet_ratios": [
+            0.16993,
+            0.22577,
+            0.11495,
+            0.16255,
+            0.32681
+          ],
+          "spectral_centroid_norm": 0.48925,
+          "progress_pct": 40.0,
+          "tau": 0.4
+        },
+        {
+          "rms": 0.10899,
+          "peak": 0.391637,
+          "rms_ratio": 0.9817,
+          "peak_ratio": 1.0186,
+          "kurtosis": 2.8895,
+          "crest_factor": 3.5933,
+          "impulse_factor": 4.5036,
+          "skewness": 0.025,
+          "wavelet_ratios": [
+            0.13681,
+            0.21448,
+            0.14093,
+            0.16127,
+            0.34652
+          ],
+          "spectral_centroid_norm": 0.48524,
+          "progress_pct": 45.0,
+          "tau": 0.45
+        },
+        {
+          "rms": 0.108236,
+          "peak": 0.366638,
+          "rms_ratio": 0.9749,
+          "peak_ratio": 0.9536,
+          "kurtosis": 2.9448,
+          "crest_factor": 3.3874,
+          "impulse_factor": 4.2379,
+          "skewness": 0.0156,
+          "wavelet_ratios": [
+            0.13636,
+            0.2193,
+            0.12486,
+            0.17023,
+            0.34925
+          ],
+          "spectral_centroid_norm": 0.4893,
+          "progress_pct": 50.0,
+          "tau": 0.5
+        },
+        {
+          "rms": 0.112503,
+          "peak": 0.348555,
+          "rms_ratio": 1.0133,
+          "peak_ratio": 0.9065,
+          "kurtosis": 2.8213,
+          "crest_factor": 3.0982,
+          "impulse_factor": 3.8603,
+          "skewness": 0.0311,
+          "wavelet_ratios": [
+            0.13543,
+            0.20421,
+            0.13256,
+            0.1846,
+            0.3432
+          ],
+          "spectral_centroid_norm": 0.48673,
+          "progress_pct": 55.0,
+          "tau": 0.55
+        },
+        {
+          "rms": 0.129533,
+          "peak": 0.426616,
+          "rms_ratio": 1.1667,
+          "peak_ratio": 1.1095,
+          "kurtosis": 2.8493,
+          "crest_factor": 3.2935,
+          "impulse_factor": 4.0921,
+          "skewness": 0.0292,
+          "wavelet_ratios": [
+            0.08664,
+            0.16896,
+            0.12326,
+            0.19569,
+            0.42544
+          ],
+          "spectral_centroid_norm": 0.49815,
+          "progress_pct": 60.0,
+          "tau": 0.6
+        },
+        {
+          "rms": 0.175508,
+          "peak": 0.569961,
+          "rms_ratio": 1.5808,
+          "peak_ratio": 1.4824,
+          "kurtosis": 2.9231,
+          "crest_factor": 3.2475,
+          "impulse_factor": 4.0669,
+          "skewness": 0.1233,
+          "wavelet_ratios": [
+            0.06118,
+            0.08624,
+            0.09466,
+            0.24874,
+            0.50919
+          ],
+          "spectral_centroid_norm": 0.51143,
+          "progress_pct": 65.0,
+          "tau": 0.65
+        },
+        {
+          "rms": 0.250193,
+          "peak": 0.895136,
+          "rms_ratio": 2.2535,
+          "peak_ratio": 2.3281,
+          "kurtosis": 3.0158,
+          "crest_factor": 3.5778,
+          "impulse_factor": 4.5129,
+          "skewness": 0.1529,
+          "wavelet_ratios": [
+            0.04575,
+            0.05349,
+            0.09395,
+            0.29364,
+            0.51318
+          ],
+          "spectral_centroid_norm": 0.51427,
+          "progress_pct": 70.0,
+          "tau": 0.7
+        },
+        {
+          "rms": 0.369025,
+          "peak": 1.299785,
+          "rms_ratio": 3.3239,
+          "peak_ratio": 3.3805,
+          "kurtosis": 2.9676,
+          "crest_factor": 3.5222,
+          "impulse_factor": 4.3932,
+          "skewness": 0.0775,
+          "wavelet_ratios": [
+            0.03651,
+            0.03401,
+            0.08047,
+            0.3004,
+            0.5486
+          ],
+          "spectral_centroid_norm": 0.51418,
+          "progress_pct": 75.0,
+          "tau": 0.75
+        },
+        {
+          "rms": 0.537382,
+          "peak": 1.704252,
+          "rms_ratio": 4.8403,
+          "peak_ratio": 4.4324,
+          "kurtosis": 3.0099,
+          "crest_factor": 3.1714,
+          "impulse_factor": 4.0275,
+          "skewness": 0.1534,
+          "wavelet_ratios": [
+            0.02179,
+            0.02055,
+            0.06797,
+            0.32195,
+            0.56774
+          ],
+          "spectral_centroid_norm": 0.5229,
+          "progress_pct": 80.0,
+          "tau": 0.8
+        },
+        {
+          "rms": 0.716841,
+          "peak": 2.334849,
+          "rms_ratio": 6.4567,
+          "peak_ratio": 6.0725,
+          "kurtosis": 2.8622,
+          "crest_factor": 3.2571,
+          "impulse_factor": 4.0945,
+          "skewness": 0.158,
+          "wavelet_ratios": [
+            0.03327,
+            0.01864,
+            0.08554,
+            0.31565,
+            0.54691
+          ],
+          "spectral_centroid_norm": 0.52383,
+          "progress_pct": 85.0,
+          "tau": 0.85
+        },
+        {
+          "rms": 0.956614,
+          "peak": 2.949752,
+          "rms_ratio": 8.6164,
+          "peak_ratio": 7.6718,
+          "kurtosis": 3.0037,
+          "crest_factor": 3.0835,
+          "impulse_factor": 3.8765,
+          "skewness": 0.2782,
+          "wavelet_ratios": [
+            0.02002,
+            0.02205,
+            0.068,
+            0.29934,
+            0.59059
+          ],
+          "spectral_centroid_norm": 0.5292,
+          "progress_pct": 90.0,
+          "tau": 0.9
+        },
+        {
+          "rms": 1.228836,
+          "peak": 4.10954,
+          "rms_ratio": 11.0684,
+          "peak_ratio": 10.6882,
+          "kurtosis": 3.0109,
+          "crest_factor": 3.3443,
+          "impulse_factor": 4.2195,
+          "skewness": 0.2859,
+          "wavelet_ratios": [
+            0.01349,
+            0.01317,
+            0.0749,
+            0.31749,
+            0.58095
+          ],
+          "spectral_centroid_norm": 0.53675,
+          "progress_pct": 95.0,
+          "tau": 0.95
+        },
+        {
+          "rms": 1.541785,
+          "peak": 5.208607,
+          "rms_ratio": 13.8872,
+          "peak_ratio": 13.5466,
+          "kurtosis": 2.9278,
+          "crest_factor": 3.3783,
+          "impulse_factor": 4.2458,
+          "skewness": 0.1574,
+          "wavelet_ratios": [
+            0.01509,
+            0.01651,
+            0.07195,
+            0.3161,
+            0.58035
+          ],
+          "spectral_centroid_norm": 0.53289,
+          "progress_pct": 100.0,
+          "tau": 1.0
+        }
+      ]
+    },
+    {
+      "id": "XJTU-SY__37.5Hz11kN__Bearing2_1",
+      "dataset": "XJTU-SY",
+      "bearing": "Bearing2_1",
+      "condition": "37.5Hz11kN (2250rpm, 11.0kN)",
+      "fault_mode": "内圈失效 (Inner race)",
+      "total_life_hours": 8.18,
+      "total_revs": 1104750,
+      "stages": [
+        {
+          "rms": 0.100638,
+          "peak": 0.355894,
+          "rms_ratio": 1.0,
+          "peak_ratio": 1.0,
+          "kurtosis": 3.0271,
+          "crest_factor": 3.5364,
+          "impulse_factor": 4.4344,
+          "skewness": 0.0268,
+          "wavelet_ratios": [
+            0.15582,
+            0.2173,
+            0.10365,
+            0.1837,
+            0.33952
+          ],
+          "spectral_centroid_norm": 0.49051,
+          "progress_pct": 5.0,
+          "tau": 0.05
+        },
+        {
+          "rms": 0.103663,
+          "peak": 0.292532,
+          "rms_ratio": 1.0301,
+          "peak_ratio": 0.822,
+          "kurtosis": 2.6911,
+          "crest_factor": 2.822,
+          "impulse_factor": 3.504,
+          "skewness": -0.0355,
+          "wavelet_ratios": [
+            0.12752,
+            0.22691,
+            0.12151,
+            0.1736,
+            0.35046
+          ],
+          "spectral_centroid_norm": 0.4911,
+          "progress_pct": 10.0,
+          "tau": 0.1
+        },
+        {
+          "rms": 0.100626,
+          "peak": 0.319691,
+          "rms_ratio": 0.9999,
+          "peak_ratio": 0.8983,
+          "kurtosis": 2.7254,
+          "crest_factor": 3.177,
+          "impulse_factor": 3.9339,
+          "skewness": -0.0173,
+          "wavelet_ratios": [
+            0.14602,
+            0.21715,
+            0.12235,
+            0.17631,
+            0.33817
+          ],
+          "spectral_centroid_norm": 0.48526,
+          "progress_pct": 15.0,
+          "tau": 0.15
+        },
+        {
+          "rms": 0.102014,
+          "peak": 0.35821,
+          "rms_ratio": 1.0137,
+          "peak_ratio": 1.0065,
+          "kurtosis": 2.9939,
+          "crest_factor": 3.5114,
+          "impulse_factor": 4.399,
+          "skewness": -0.0491,
+          "wavelet_ratios": [
+            0.12846,
+            0.23932,
+            0.1362,
+            0.16537,
+            0.33065
+          ],
+          "spectral_centroid_norm": 0.48499,
+          "progress_pct": 20.0,
+          "tau": 0.2
+        },
+        {
+          "rms": 0.100592,
+          "peak": 0.328007,
+          "rms_ratio": 0.9995,
+          "peak_ratio": 0.9216,
+          "kurtosis": 2.7675,
+          "crest_factor": 3.2608,
+          "impulse_factor": 4.0445,
+          "skewness": 0.0533,
+          "wavelet_ratios": [
+            0.11888,
+            0.23314,
+            0.12939,
+            0.18815,
+            0.33044
+          ],
+          "spectral_centroid_norm": 0.48156,
+          "progress_pct": 25.0,
+          "tau": 0.25
+        },
+        {
+          "rms": 0.10137,
+          "peak": 0.309959,
+          "rms_ratio": 1.0073,
+          "peak_ratio": 0.8709,
+          "kurtosis": 2.7525,
+          "crest_factor": 3.0577,
+          "impulse_factor": 3.7964,
+          "skewness": -0.1102,
+          "wavelet_ratios": [
+            0.13782,
+            0.19385,
+            0.13952,
+            0.18433,
+            0.34448
+          ],
+          "spectral_centroid_norm": 0.48604,
+          "progress_pct": 30.0,
+          "tau": 0.3
+        },
+        {
+          "rms": 0.102784,
+          "peak": 0.324403,
+          "rms_ratio": 1.0213,
+          "peak_ratio": 0.9115,
+          "kurtosis": 2.7491,
+          "crest_factor": 3.1562,
+          "impulse_factor": 3.8938,
+          "skewness": -0.0256,
+          "wavelet_ratios": [
+            0.14744,
+            0.19857,
+            0.12307,
+            0.18482,
+            0.34611
+          ],
+          "spectral_centroid_norm": 0.49473,
+          "progress_pct": 35.0,
+          "tau": 0.35
+        },
+        {
+          "rms": 0.102745,
+          "peak": 0.346176,
+          "rms_ratio": 1.0209,
+          "peak_ratio": 0.9727,
+          "kurtosis": 2.7186,
+          "crest_factor": 3.3693,
+          "impulse_factor": 4.1787,
+          "skewness": -0.0074,
+          "wavelet_ratios": [
+            0.13565,
+            0.20979,
+            0.14034,
+            0.16558,
+            0.34864
+          ],
+          "spectral_centroid_norm": 0.48916,
+          "progress_pct": 40.0,
+          "tau": 0.4
+        },
+        {
+          "rms": 0.100397,
+          "peak": 0.322208,
+          "rms_ratio": 0.9976,
+          "peak_ratio": 0.9053,
+          "kurtosis": 2.8273,
+          "crest_factor": 3.2093,
+          "impulse_factor": 4.008,
+          "skewness": -0.0518,
+          "wavelet_ratios": [
+            0.12471,
+            0.23612,
+            0.13578,
+            0.16198,
+            0.3414
+          ],
+          "spectral_centroid_norm": 0.48941,
+          "progress_pct": 45.0,
+          "tau": 0.45
+        },
+        {
+          "rms": 0.100235,
+          "peak": 0.392451,
+          "rms_ratio": 0.996,
+          "peak_ratio": 1.1027,
+          "kurtosis": 2.8644,
+          "crest_factor": 3.9153,
+          "impulse_factor": 4.8784,
+          "skewness": 0.0259,
+          "wavelet_ratios": [
+            0.12862,
+            0.22811,
+            0.12298,
+            0.16678,
+            0.35351
+          ],
+          "spectral_centroid_norm": 0.49588,
+          "progress_pct": 50.0,
+          "tau": 0.5
+        },
+        {
+          "rms": 0.104336,
+          "peak": 0.357818,
+          "rms_ratio": 1.0367,
+          "peak_ratio": 1.0054,
+          "kurtosis": 2.8562,
+          "crest_factor": 3.4295,
+          "impulse_factor": 4.2682,
+          "skewness": 0.0439,
+          "wavelet_ratios": [
+            0.14129,
+            0.22423,
+            0.12211,
+            0.18271,
+            0.32966
+          ],
+          "spectral_centroid_norm": 0.48342,
+          "progress_pct": 55.0,
+          "tau": 0.55
+        },
+        {
+          "rms": 0.11381,
+          "peak": 0.382183,
+          "rms_ratio": 1.1309,
+          "peak_ratio": 1.0739,
+          "kurtosis": 2.9964,
+          "crest_factor": 3.3581,
+          "impulse_factor": 4.194,
+          "skewness": -0.0145,
+          "wavelet_ratios": [
+            0.11575,
+            0.1822,
+            0.10806,
+            0.21316,
+            0.38083
+          ],
+          "spectral_centroid_norm": 0.49461,
+          "progress_pct": 60.0,
+          "tau": 0.6
+        },
+        {
+          "rms": 0.146621,
+          "peak": 0.526339,
+          "rms_ratio": 1.4569,
+          "peak_ratio": 1.4789,
+          "kurtosis": 2.909,
+          "crest_factor": 3.5898,
+          "impulse_factor": 4.4695,
+          "skewness": -0.0033,
+          "wavelet_ratios": [
+            0.0803,
+            0.11404,
+            0.09385,
+            0.24647,
+            0.46534
+          ],
+          "spectral_centroid_norm": 0.50413,
+          "progress_pct": 65.0,
+          "tau": 0.65
+        },
+        {
+          "rms": 0.203399,
+          "peak": 0.650894,
+          "rms_ratio": 2.0211,
+          "peak_ratio": 1.8289,
+          "kurtosis": 2.8675,
+          "crest_factor": 3.2001,
+          "impulse_factor": 3.9748,
+          "skewness": -0.0073,
+          "wavelet_ratios": [
+            0.08363,
+            0.06592,
+            0.06961,
+            0.25989,
+            0.52096
+          ],
+          "spectral_centroid_norm": 0.51928,
+          "progress_pct": 70.0,
+          "tau": 0.7
+        },
+        {
+          "rms": 0.300456,
+          "peak": 1.117507,
+          "rms_ratio": 2.9855,
+          "peak_ratio": 3.14,
+          "kurtosis": 2.8251,
+          "crest_factor": 3.7194,
+          "impulse_factor": 4.6456,
+          "skewness": 0.1058,
+          "wavelet_ratios": [
+            0.04144,
+            0.03711,
+            0.05507,
+            0.2843,
+            0.58209
+          ],
+          "spectral_centroid_norm": 0.53272,
+          "progress_pct": 75.0,
+          "tau": 0.75
+        },
+        {
+          "rms": 0.422131,
+          "peak": 1.275388,
+          "rms_ratio": 4.1945,
+          "peak_ratio": 3.5836,
+          "kurtosis": 2.6862,
+          "crest_factor": 3.0213,
+          "impulse_factor": 3.7104,
+          "skewness": 0.12,
+          "wavelet_ratios": [
+            0.02738,
+            0.02895,
+            0.04405,
+            0.32296,
+            0.57665
+          ],
+          "spectral_centroid_norm": 0.53391,
+          "progress_pct": 80.0,
+          "tau": 0.8
+        },
+        {
+          "rms": 0.569456,
+          "peak": 1.694945,
+          "rms_ratio": 5.6585,
+          "peak_ratio": 4.7625,
+          "kurtosis": 2.6228,
+          "crest_factor": 2.9764,
+          "impulse_factor": 3.6474,
+          "skewness": 0.0628,
+          "wavelet_ratios": [
+            0.05118,
+            0.02117,
+            0.04664,
+            0.30819,
+            0.57282
+          ],
+          "spectral_centroid_norm": 0.53062,
+          "progress_pct": 85.0,
+          "tau": 0.85
+        },
+        {
+          "rms": 0.784675,
+          "peak": 2.771759,
+          "rms_ratio": 7.797,
+          "peak_ratio": 7.7882,
+          "kurtosis": 2.6471,
+          "crest_factor": 3.5324,
+          "impulse_factor": 4.3288,
+          "skewness": 0.0567,
+          "wavelet_ratios": [
+            0.01809,
+            0.01361,
+            0.03998,
+            0.32529,
+            0.60303
+          ],
+          "spectral_centroid_norm": 0.53888,
+          "progress_pct": 90.0,
+          "tau": 0.9
+        },
+        {
+          "rms": 0.989214,
+          "peak": 3.143642,
+          "rms_ratio": 9.8294,
+          "peak_ratio": 8.8331,
+          "kurtosis": 2.5855,
+          "crest_factor": 3.1779,
+          "impulse_factor": 3.8919,
+          "skewness": 0.0226,
+          "wavelet_ratios": [
+            0.02662,
+            0.01253,
+            0.03617,
+            0.30961,
+            0.61507
+          ],
+          "spectral_centroid_norm": 0.53954,
+          "progress_pct": 95.0,
+          "tau": 0.95
+        },
+        {
+          "rms": 1.232998,
+          "peak": 4.10804,
+          "rms_ratio": 12.2518,
+          "peak_ratio": 11.5429,
+          "kurtosis": 2.6703,
+          "crest_factor": 3.3317,
+          "impulse_factor": 4.0978,
+          "skewness": 0.0495,
+          "wavelet_ratios": [
+            0.02194,
+            0.00962,
+            0.03693,
+            0.31813,
+            0.61337
+          ],
+          "spectral_centroid_norm": 0.54078,
+          "progress_pct": 100.0,
+          "tau": 1.0
+        }
+      ]
+    },
+    {
+      "id": "PRONOSTIA__Learning__Bearing1_1",
+      "dataset": "PRONOSTIA_PHM2012",
+      "bearing": "Bearing1_1",
+      "condition": "1800rpm, 4.0kN",
+      "fault_mode": "全寿命退化 (Learning_set)",
+      "total_life_hours": 7.78,
+      "total_revs": 840900,
+      "stages": [
+        {
+          "rms": 0.217111,
+          "peak": 0.688701,
+          "rms_ratio": 1.0,
+          "peak_ratio": 1.0,
+          "kurtosis": 2.7689,
+          "crest_factor": 3.1721,
+          "impulse_factor": 3.9228,
+          "skewness": -0.0021,
+          "wavelet_ratios": [
+            0.15462,
+            0.23509,
+            0.12415,
+            0.17663,
+            0.3095
+          ],
+          "spectral_centroid_norm": 0.47473,
+          "progress_pct": 5.0,
+          "tau": 0.05
+        },
+        {
+          "rms": 0.219684,
+          "peak": 0.767121,
+          "rms_ratio": 1.0119,
+          "peak_ratio": 1.1139,
+          "kurtosis": 2.874,
+          "crest_factor": 3.4919,
+          "impulse_factor": 4.317,
+          "skewness": 0.0953,
+          "wavelet_ratios": [
+            0.15321,
+            0.24229,
+            0.11293,
+            0.15236,
+            0.33921
+          ],
+          "spectral_centroid_norm": 0.49099,
+          "progress_pct": 10.0,
+          "tau": 0.1
+        },
+        {
+          "rms": 0.219707,
+          "peak": 0.798711,
+          "rms_ratio": 1.012,
+          "peak_ratio": 1.1597,
+          "kurtosis": 2.9381,
+          "crest_factor": 3.6353,
+          "impulse_factor": 4.5467,
+          "skewness": -0.0756,
+          "wavelet_ratios": [
+            0.12658,
+            0.22761,
+            0.11235,
+            0.16932,
+            0.36414
+          ],
+          "spectral_centroid_norm": 0.49425,
+          "progress_pct": 15.0,
+          "tau": 0.15
+        },
+        {
+          "rms": 0.219296,
+          "peak": 0.776488,
+          "rms_ratio": 1.0101,
+          "peak_ratio": 1.1275,
+          "kurtosis": 2.8818,
+          "crest_factor": 3.5408,
+          "impulse_factor": 4.4095,
+          "skewness": -0.0484,
+          "wavelet_ratios": [
+            0.15332,
+            0.23395,
+            0.1426,
+            0.16814,
+            0.30198
+          ],
+          "spectral_centroid_norm": 0.47692,
+          "progress_pct": 20.0,
+          "tau": 0.2
+        },
+        {
+          "rms": 0.220928,
+          "peak": 0.799214,
+          "rms_ratio": 1.0176,
+          "peak_ratio": 1.1605,
+          "kurtosis": 2.8879,
+          "crest_factor": 3.6175,
+          "impulse_factor": 4.5029,
+          "skewness": -0.0005,
+          "wavelet_ratios": [
+            0.15139,
+            0.21836,
+            0.10744,
+            0.18205,
+            0.34076
+          ],
+          "spectral_centroid_norm": 0.495,
+          "progress_pct": 25.0,
+          "tau": 0.25
+        },
+        {
+          "rms": 0.219702,
+          "peak": 0.721613,
+          "rms_ratio": 1.0119,
+          "peak_ratio": 1.0478,
+          "kurtosis": 2.9066,
+          "crest_factor": 3.2845,
+          "impulse_factor": 4.1002,
+          "skewness": 0.0399,
+          "wavelet_ratios": [
+            0.13717,
+            0.23888,
+            0.12076,
+            0.16317,
+            0.34002
+          ],
+          "spectral_centroid_norm": 0.48273,
+          "progress_pct": 30.0,
+          "tau": 0.3
+        },
+        {
+          "rms": 0.216121,
+          "peak": 0.739558,
+          "rms_ratio": 0.9954,
+          "peak_ratio": 1.0738,
+          "kurtosis": 2.9464,
+          "crest_factor": 3.422,
+          "impulse_factor": 4.3,
+          "skewness": 0.0773,
+          "wavelet_ratios": [
+            0.14421,
+            0.21808,
+            0.13056,
+            0.17536,
+            0.33179
+          ],
+          "spectral_centroid_norm": 0.49153,
+          "progress_pct": 35.0,
+          "tau": 0.35
+        },
+        {
+          "rms": 0.220801,
+          "peak": 0.773124,
+          "rms_ratio": 1.017,
+          "peak_ratio": 1.1226,
+          "kurtosis": 2.8866,
+          "crest_factor": 3.5015,
+          "impulse_factor": 4.3847,
+          "skewness": 0.0569,
+          "wavelet_ratios": [
+            0.13377,
+            0.22849,
+            0.12077,
+            0.16587,
+            0.3511
+          ],
+          "spectral_centroid_norm": 0.48787,
+          "progress_pct": 40.0,
+          "tau": 0.4
+        },
+        {
+          "rms": 0.212961,
+          "peak": 0.766039,
+          "rms_ratio": 0.9809,
+          "peak_ratio": 1.1123,
+          "kurtosis": 2.8472,
+          "crest_factor": 3.5971,
+          "impulse_factor": 4.4751,
+          "skewness": -0.0236,
+          "wavelet_ratios": [
+            0.12159,
+            0.23167,
+            0.1281,
+            0.16446,
+            0.35419
+          ],
+          "spectral_centroid_norm": 0.48416,
+          "progress_pct": 45.0,
+          "tau": 0.45
+        },
+        {
+          "rms": 0.217651,
+          "peak": 0.859507,
+          "rms_ratio": 1.0025,
+          "peak_ratio": 1.248,
+          "kurtosis": 2.9372,
+          "crest_factor": 3.949,
+          "impulse_factor": 4.9384,
+          "skewness": -0.0543,
+          "wavelet_ratios": [
+            0.11583,
+            0.25232,
+            0.12445,
+            0.18449,
+            0.32291
+          ],
+          "spectral_centroid_norm": 0.48092,
+          "progress_pct": 50.0,
+          "tau": 0.5
+        },
+        {
+          "rms": 0.211538,
+          "peak": 0.746396,
+          "rms_ratio": 0.9743,
+          "peak_ratio": 1.0838,
+          "kurtosis": 2.945,
+          "crest_factor": 3.5284,
+          "impulse_factor": 4.4154,
+          "skewness": -0.0383,
+          "wavelet_ratios": [
+            0.1405,
+            0.22432,
+            0.11814,
+            0.16106,
+            0.35598
+          ],
+          "spectral_centroid_norm": 0.4882,
+          "progress_pct": 55.0,
+          "tau": 0.55
+        },
+        {
+          "rms": 0.232911,
+          "peak": 0.799983,
+          "rms_ratio": 1.0728,
+          "peak_ratio": 1.1616,
+          "kurtosis": 2.9587,
+          "crest_factor": 3.4347,
+          "impulse_factor": 4.2791,
+          "skewness": 0.0443,
+          "wavelet_ratios": [
+            0.11786,
+            0.18068,
+            0.11825,
+            0.19647,
+            0.38675
+          ],
+          "spectral_centroid_norm": 0.49742,
+          "progress_pct": 60.0,
+          "tau": 0.6
+        },
+        {
+          "rms": 0.292184,
+          "peak": 1.10269,
+          "rms_ratio": 1.3458,
+          "peak_ratio": 1.6011,
+          "kurtosis": 2.9261,
+          "crest_factor": 3.774,
+          "impulse_factor": 4.7356,
+          "skewness": 0.0078,
+          "wavelet_ratios": [
+            0.07154,
+            0.1578,
+            0.08757,
+            0.24864,
+            0.43445
+          ],
+          "spectral_centroid_norm": 0.49824,
+          "progress_pct": 65.0,
+          "tau": 0.65
+        },
+        {
+          "rms": 0.401363,
+          "peak": 1.539122,
+          "rms_ratio": 1.8487,
+          "peak_ratio": 2.2348,
+          "kurtosis": 2.9517,
+          "crest_factor": 3.8347,
+          "impulse_factor": 4.8004,
+          "skewness": 0.1315,
+          "wavelet_ratios": [
+            0.04634,
+            0.07291,
+            0.08838,
+            0.29015,
+            0.50222
+          ],
+          "spectral_centroid_norm": 0.507,
+          "progress_pct": 70.0,
+          "tau": 0.7
+        },
+        {
+          "rms": 0.568661,
+          "peak": 2.18089,
+          "rms_ratio": 2.6192,
+          "peak_ratio": 3.1667,
+          "kurtosis": 2.9711,
+          "crest_factor": 3.8351,
+          "impulse_factor": 4.8229,
+          "skewness": 0.1074,
+          "wavelet_ratios": [
+            0.07088,
+            0.04319,
+            0.07547,
+            0.30083,
+            0.50962
+          ],
+          "spectral_centroid_norm": 0.51663,
+          "progress_pct": 75.0,
+          "tau": 0.75
+        },
+        {
+          "rms": 0.795833,
+          "peak": 2.707607,
+          "rms_ratio": 3.6656,
+          "peak_ratio": 3.9315,
+          "kurtosis": 2.984,
+          "crest_factor": 3.4022,
+          "impulse_factor": 4.2842,
+          "skewness": 0.1479,
+          "wavelet_ratios": [
+            0.04279,
+            0.03123,
+            0.0803,
+            0.32167,
+            0.52401
+          ],
+          "spectral_centroid_norm": 0.52094,
+          "progress_pct": 80.0,
+          "tau": 0.8
+        },
+        {
+          "rms": 1.054586,
+          "peak": 3.409544,
+          "rms_ratio": 4.8574,
+          "peak_ratio": 4.9507,
+          "kurtosis": 2.8363,
+          "crest_factor": 3.2331,
+          "impulse_factor": 4.0386,
+          "skewness": 0.2184,
+          "wavelet_ratios": [
+            0.0176,
+            0.02477,
+            0.08697,
+            0.31365,
+            0.557
+          ],
+          "spectral_centroid_norm": 0.52862,
+          "progress_pct": 85.0,
+          "tau": 0.85
+        },
+        {
+          "rms": 1.368484,
+          "peak": 4.339232,
+          "rms_ratio": 6.3032,
+          "peak_ratio": 6.3006,
+          "kurtosis": 2.7894,
+          "crest_factor": 3.1708,
+          "impulse_factor": 3.9706,
+          "skewness": 0.1743,
+          "wavelet_ratios": [
+            0.02477,
+            0.01392,
+            0.07645,
+            0.3155,
+            0.56936
+          ],
+          "spectral_centroid_norm": 0.53281,
+          "progress_pct": 90.0,
+          "tau": 0.9
+        },
+        {
+          "rms": 1.763366,
+          "peak": 5.950046,
+          "rms_ratio": 8.122,
+          "peak_ratio": 8.6395,
+          "kurtosis": 3.0522,
+          "crest_factor": 3.3743,
+          "impulse_factor": 4.2461,
+          "skewness": 0.2637,
+          "wavelet_ratios": [
+            0.02913,
+            0.01286,
+            0.07329,
+            0.35296,
+            0.53177
+          ],
+          "spectral_centroid_norm": 0.53555,
+          "progress_pct": 95.0,
+          "tau": 0.95
+        },
+        {
+          "rms": 2.278171,
+          "peak": 8.595702,
+          "rms_ratio": 10.4931,
+          "peak_ratio": 12.481,
+          "kurtosis": 2.8721,
+          "crest_factor": 3.7731,
+          "impulse_factor": 4.7044,
+          "skewness": 0.2184,
+          "wavelet_ratios": [
+            0.02081,
+            0.01258,
+            0.06018,
+            0.32282,
+            0.5836
+          ],
+          "spectral_centroid_norm": 0.53678,
+          "progress_pct": 100.0,
+          "tau": 1.0
+        }
+      ]
+    },
+    {
+      "id": "IMS__2nd_test__Bearing1",
+      "dataset": "IMS",
+      "bearing": "2nd_test_Bearing1",
+      "condition": "2000rpm, 26.69kN",
+      "fault_mode": "外圈失效 (Outer race)",
+      "total_life_hours": 164.0,
+      "total_revs": 19680000,
+      "stages": [
+        {
+          "rms": 0.060149,
+          "peak": 0.215589,
+          "rms_ratio": 1.0,
+          "peak_ratio": 1.0,
+          "kurtosis": 3.0366,
+          "crest_factor": 3.5843,
+          "impulse_factor": 4.4876,
+          "skewness": 0.0174,
+          "wavelet_ratios": [
+            0.13365,
+            0.2403,
+            0.12775,
+            0.16825,
+            0.33004
+          ],
+          "spectral_centroid_norm": 0.48787,
+          "progress_pct": 5.0,
+          "tau": 0.05
+        },
+        {
+          "rms": 0.061008,
+          "peak": 0.189244,
+          "rms_ratio": 1.0143,
+          "peak_ratio": 0.8778,
+          "kurtosis": 2.72,
+          "crest_factor": 3.1019,
+          "impulse_factor": 3.821,
+          "skewness": 0.0019,
+          "wavelet_ratios": [
+            0.12951,
+            0.22657,
+            0.12148,
+            0.15613,
+            0.36631
+          ],
+          "spectral_centroid_norm": 0.49556,
+          "progress_pct": 10.0,
+          "tau": 0.1
+        },
+        {
+          "rms": 0.059933,
+          "peak": 0.205135,
+          "rms_ratio": 0.9964,
+          "peak_ratio": 0.9515,
+          "kurtosis": 3.0353,
+          "crest_factor": 3.4228,
+          "impulse_factor": 4.3016,
+          "skewness": -0.003,
+          "wavelet_ratios": [
+            0.16504,
+            0.21021,
+            0.11677,
+            0.15999,
+            0.348
+          ],
+          "spectral_centroid_norm": 0.4878,
+          "progress_pct": 15.0,
+          "tau": 0.15
+        },
+        {
+          "rms": 0.060097,
+          "peak": 0.200508,
+          "rms_ratio": 0.9991,
+          "peak_ratio": 0.93,
+          "kurtosis": 2.8048,
+          "crest_factor": 3.3364,
+          "impulse_factor": 4.1634,
+          "skewness": 0.0027,
+          "wavelet_ratios": [
+            0.13908,
+            0.21909,
+            0.1319,
+            0.17492,
+            0.33501
+          ],
+          "spectral_centroid_norm": 0.48319,
+          "progress_pct": 20.0,
+          "tau": 0.2
+        },
+        {
+          "rms": 0.060118,
+          "peak": 0.194814,
+          "rms_ratio": 0.9995,
+          "peak_ratio": 0.9036,
+          "kurtosis": 2.8097,
+          "crest_factor": 3.2405,
+          "impulse_factor": 4.0511,
+          "skewness": 0.0921,
+          "wavelet_ratios": [
+            0.1323,
+            0.22398,
+            0.14373,
+            0.17191,
+            0.32808
+          ],
+          "spectral_centroid_norm": 0.48971,
+          "progress_pct": 25.0,
+          "tau": 0.25
+        },
+        {
+          "rms": 0.060312,
+          "peak": 0.184577,
+          "rms_ratio": 1.0027,
+          "peak_ratio": 0.8562,
+          "kurtosis": 2.8614,
+          "crest_factor": 3.0604,
+          "impulse_factor": 3.8351,
+          "skewness": -0.0177,
+          "wavelet_ratios": [
+            0.13866,
+            0.24502,
+            0.13511,
+            0.14925,
+            0.33196
+          ],
+          "spectral_centroid_norm": 0.48321,
+          "progress_pct": 30.0,
+          "tau": 0.3
+        },
+        {
+          "rms": 0.060975,
+          "peak": 0.19502,
+          "rms_ratio": 1.0137,
+          "peak_ratio": 0.9046,
+          "kurtosis": 2.8924,
+          "crest_factor": 3.1984,
+          "impulse_factor": 3.9799,
+          "skewness": -0.0742,
+          "wavelet_ratios": [
+            0.14104,
+            0.23284,
+            0.12047,
+            0.1644,
+            0.34124
+          ],
+          "spectral_centroid_norm": 0.4811,
+          "progress_pct": 35.0,
+          "tau": 0.35
+        },
+        {
+          "rms": 0.060083,
+          "peak": 0.189842,
+          "rms_ratio": 0.9989,
+          "peak_ratio": 0.8806,
+          "kurtosis": 2.8489,
+          "crest_factor": 3.1596,
+          "impulse_factor": 3.9258,
+          "skewness": -0.0291,
+          "wavelet_ratios": [
+            0.13719,
+            0.24481,
+            0.12064,
+            0.18403,
+            0.31332
+          ],
+          "spectral_centroid_norm": 0.48295,
+          "progress_pct": 40.0,
+          "tau": 0.4
+        },
+        {
+          "rms": 0.061098,
+          "peak": 0.213311,
+          "rms_ratio": 1.0158,
+          "peak_ratio": 0.9894,
+          "kurtosis": 2.9122,
+          "crest_factor": 3.4913,
+          "impulse_factor": 4.3654,
+          "skewness": 0.0049,
+          "wavelet_ratios": [
+            0.13625,
+            0.23646,
+            0.11045,
+            0.17224,
+            0.3446
+          ],
+          "spectral_centroid_norm": 0.494,
+          "progress_pct": 45.0,
+          "tau": 0.45
+        },
+        {
+          "rms": 0.05935,
+          "peak": 0.207827,
+          "rms_ratio": 0.9867,
+          "peak_ratio": 0.964,
+          "kurtosis": 2.9186,
+          "crest_factor": 3.5017,
+          "impulse_factor": 4.3926,
+          "skewness": 0.0462,
+          "wavelet_ratios": [
+            0.10415,
+            0.23129,
+            0.13247,
+            0.18626,
+            0.34583
+          ],
+          "spectral_centroid_norm": 0.48794,
+          "progress_pct": 50.0,
+          "tau": 0.5
+        },
+        {
+          "rms": 0.062722,
+          "peak": 0.20995,
+          "rms_ratio": 1.0428,
+          "peak_ratio": 0.9738,
+          "kurtosis": 2.7998,
+          "crest_factor": 3.3473,
+          "impulse_factor": 4.1458,
+          "skewness": -0.0276,
+          "wavelet_ratios": [
+            0.13179,
+            0.19713,
+            0.13319,
+            0.18395,
+            0.35394
+          ],
+          "spectral_centroid_norm": 0.48752,
+          "progress_pct": 55.0,
+          "tau": 0.55
+        },
+        {
+          "rms": 0.073601,
+          "peak": 0.225912,
+          "rms_ratio": 1.2236,
+          "peak_ratio": 1.0479,
+          "kurtosis": 2.7508,
+          "crest_factor": 3.0694,
+          "impulse_factor": 3.8075,
+          "skewness": 0.0579,
+          "wavelet_ratios": [
+            0.08316,
+            0.15944,
+            0.10344,
+            0.2728,
+            0.38116
+          ],
+          "spectral_centroid_norm": 0.49718,
+          "progress_pct": 60.0,
+          "tau": 0.6
+        },
+        {
+          "rms": 0.106216,
+          "peak": 0.349934,
+          "rms_ratio": 1.7659,
+          "peak_ratio": 1.6232,
+          "kurtosis": 2.7198,
+          "crest_factor": 3.2946,
+          "impulse_factor": 4.073,
+          "skewness": -0.05,
+          "wavelet_ratios": [
+            0.05892,
+            0.06802,
+            0.05883,
+            0.3637,
+            0.45053
+          ],
+          "spectral_centroid_norm": 0.50909,
+          "progress_pct": 65.0,
+          "tau": 0.65
+        },
+        {
+          "rms": 0.160152,
+          "peak": 0.552925,
+          "rms_ratio": 2.6626,
+          "peak_ratio": 2.5647,
+          "kurtosis": 2.5205,
+          "crest_factor": 3.4525,
+          "impulse_factor": 4.1996,
+          "skewness": 0.0499,
+          "wavelet_ratios": [
+            0.04653,
+            0.03781,
+            0.03975,
+            0.42155,
+            0.45437
+          ],
+          "spectral_centroid_norm": 0.51605,
+          "progress_pct": 70.0,
+          "tau": 0.7
+        },
+        {
+          "rms": 0.246006,
+          "peak": 0.712258,
+          "rms_ratio": 4.0899,
+          "peak_ratio": 3.3038,
+          "kurtosis": 2.5336,
+          "crest_factor": 2.8953,
+          "impulse_factor": 3.5289,
+          "skewness": -0.0143,
+          "wavelet_ratios": [
+            0.02344,
+            0.02481,
+            0.03009,
+            0.43769,
+            0.48396
+          ],
+          "spectral_centroid_norm": 0.52515,
+          "progress_pct": 75.0,
+          "tau": 0.75
+        },
+        {
+          "rms": 0.353098,
+          "peak": 0.971481,
+          "rms_ratio": 5.8704,
+          "peak_ratio": 4.5062,
+          "kurtosis": 2.2734,
+          "crest_factor": 2.7513,
+          "impulse_factor": 3.2878,
+          "skewness": 0.0112,
+          "wavelet_ratios": [
+            0.01104,
+            0.01363,
+            0.02172,
+            0.43463,
+            0.51898
+          ],
+          "spectral_centroid_norm": 0.52871,
+          "progress_pct": 80.0,
+          "tau": 0.8
+        },
+        {
+          "rms": 0.476683,
+          "peak": 1.372884,
+          "rms_ratio": 7.925,
+          "peak_ratio": 6.3681,
+          "kurtosis": 2.2567,
+          "crest_factor": 2.8801,
+          "impulse_factor": 3.4473,
+          "skewness": -0.0088,
+          "wavelet_ratios": [
+            0.02162,
+            0.01223,
+            0.02192,
+            0.45437,
+            0.48986
+          ],
+          "spectral_centroid_norm": 0.5325,
+          "progress_pct": 85.0,
+          "tau": 0.85
+        },
+        {
+          "rms": 0.639766,
+          "peak": 1.748336,
+          "rms_ratio": 10.6364,
+          "peak_ratio": 8.1096,
+          "kurtosis": 2.3393,
+          "crest_factor": 2.7328,
+          "impulse_factor": 3.2882,
+          "skewness": -0.0213,
+          "wavelet_ratios": [
+            0.01281,
+            0.00851,
+            0.02266,
+            0.46538,
+            0.49064
+          ],
+          "spectral_centroid_norm": 0.53097,
+          "progress_pct": 90.0,
+          "tau": 0.9
+        },
+        {
+          "rms": 0.84388,
+          "peak": 2.236114,
+          "rms_ratio": 14.0298,
+          "peak_ratio": 10.3721,
+          "kurtosis": 2.2183,
+          "crest_factor": 2.6498,
+          "impulse_factor": 3.1579,
+          "skewness": 0.0115,
+          "wavelet_ratios": [
+            0.01752,
+            0.00813,
+            0.02031,
+            0.48058,
+            0.47347
+          ],
+          "spectral_centroid_norm": 0.53163,
+          "progress_pct": 95.0,
+          "tau": 0.95
+        },
+        {
+          "rms": 1.056704,
+          "peak": 3.10394,
+          "rms_ratio": 17.5681,
+          "peak_ratio": 14.3975,
+          "kurtosis": 2.2452,
+          "crest_factor": 2.9374,
+          "impulse_factor": 3.5071,
+          "skewness": 0.0317,
+          "wavelet_ratios": [
+            0.01285,
+            0.00737,
+            0.01667,
+            0.48406,
+            0.47905
+          ],
+          "spectral_centroid_norm": 0.5417,
+          "progress_pct": 100.0,
+          "tau": 1.0
+        }
+      ]
+    }
+  ]
+}
